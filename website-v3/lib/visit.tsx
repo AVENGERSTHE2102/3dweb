@@ -9,7 +9,7 @@ export function Visit(){
  const match=location.pathname.match(/^\/offices\/(office-0[1-4])$/)
  if(match&&requested&&/^[1-9]$/.test(requested)&&!(match[1]==='office-01'&&requested==='9')){
    queueMicrotask(()=>{level(requested);select(match[1])})
- }
+ }else{const here=location.pathname.match(/^\/offices\/([\w-]+)$/)?.[1];if(here&&offices.some(([id])=>id===here))queueMicrotask(()=>select(here))}
  Object.assign(window,{hydrated:true});window.dispatchEvent(new Event('readyV3'));const handler=(e:MouseEvent)=>{const el=(e.target as HTMLElement).closest<HTMLElement>('[data-interest],[data-level]');if(el?.dataset.interest)select(el.dataset.interest);if(el?.hasAttribute('data-level'))level(el.dataset.level||'')}
  document.addEventListener('click',handler);return()=>document.removeEventListener('click',handler)},[])
  return <section id="visit"><figure><img loading="lazy" src="/assets/entrance.webp" alt="Illustrated 72 West entrance"/></figure><div className="form"><div className="label">Private viewing</div><h2>Your next<br/>business address.</h2>
@@ -24,5 +24,5 @@ export function Visit(){
  <label>Full name<input required name="name" autoComplete="name" minLength={2} maxLength={90}/></label><label>Mobile number<input required type="tel" name="mobile" autoComplete="tel"/></label><label>Email · optional<input type="email" name="email" autoComplete="email"/></label>
  <input name="website" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" style={{display:'none'}}/><label>Office preference<select value={office} onChange={e=>{select(e.target.value);level('')}}><option value="">No preference</option>{offices.map(([id,a])=><option key={id} value={id}>{a} sq. ft. {id.includes('proposed')?'proposed':''}</option>)}</select></label>
  {floor&&<button type="button" onClick={()=>level('')}>Level {floor} ×</button>}
- <label className="consent"><input type="checkbox" name="consent" required/>I agree to be contacted about this visit.</label><button disabled={status==='Sending…'} className="cta">Request a site visit</button>　<a href="/privacy">Privacy</a><p role="status">{status}</p></form></div></section>
+ <label className="consent"><input type="checkbox" name="consent" required/>I agree to be contacted about this visit.</label><button disabled={status==='Sending…'} className="cta">Request a site visit</button><p className="assure">Your details are used only to arrange this visit. <a href="/privacy">Privacy</a></p><p role="status">{status}</p></form></div></section>
 }

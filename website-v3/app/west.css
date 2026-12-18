@@ -153,3 +153,23 @@ body:has(#directory[open]){overflow:hidden}
 .designs .note{font-size:13px;opacity:.7;margin-top:22px;max-width:620px}
 @media(max-width:740px){.designs figure{display:block}.designs figcaption{margin-top:20px}.designs h3{font-size:26px}}
 .designs .walkIn{margin-top:0;background:var(--ink);color:#fff}
+
+/* Conversion and touch ergonomics */
+.designActions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+#visit .assure{font-size:13px;opacity:.75;margin:16px 0 0;max-width:340px}
+#visit .assure a{text-decoration:underline;text-underline-offset:3px}
+.walkBook{padding:10px 14px;font-size:13px;white-space:nowrap;background:var(--sun,#F58633);color:var(--ink,#101416)}
+@media(pointer:coarse){
+ .reserve{min-height:44px}
+ footer a{padding:11px 0;margin:0}
+ summary{padding:8px 0}
+ .orientation>*{min-height:44px;display:inline-flex;align-items:center}
+ #visit input:not([type=checkbox]),#visit select{font-size:16px;min-height:44px}
+ #visit .consent{display:flex;align-items:center;gap:12px;min-height:44px}
+ #visit .consent input{width:22px;height:22px;flex:none;margin:0}
+}
+@media(max-width:740px){
+ #visit .cta{width:100%;justify-content:center}
+ .walkBook{position:absolute;top:58px;right:var(--x);padding:8px 10px;font-size:12px}
+}
+@media(min-width:741px) and (max-width:1180px){.walkTop{flex-wrap:wrap;gap:10px 12px}.walkTitle{flex-basis:100%}.walkTitle small{white-space:nowrap}.walkBook{margin-left:auto}.walkClose{position:absolute;top:20px;right:var(--x)}}

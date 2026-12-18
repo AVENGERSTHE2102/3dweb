@@ -1,6 +1,8 @@
 const cache=new Map(), queue=[]
 let busy=0
-export const registry=Object.fromEntries(['exterior','lobby','ground-floor','typical-floor','ninth-floor','proposed-full-floor','office-01','office-02','office-03','office-04'].map(id=>[id,{glb:'/assets/'+id+'.glb',json:'/assets/'+id+'.json'}]))
+// Office studies show the Atelier concept design (same shell and camera keys as the brochure model)
+const designed=['proposed-full-floor','office-01','office-02','office-03','office-04']
+export const registry=Object.fromEntries(['exterior','lobby','ground-floor','typical-floor','ninth-floor',...designed].map(id=>{const base=designed.includes(id)?'/assets/designs/'+id+'-atelier':'/assets/'+id;return [id,{glb:base+'.glb',json:base+'.json'}]}))
 function pump(){
  while(busy<2&&queue.length){busy++;const job=queue.shift()
  ;(async()=>{for(let i=0;i<2;i++)try{

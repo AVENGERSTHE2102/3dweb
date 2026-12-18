@@ -9,7 +9,7 @@ export function Rail({page}:{page:string}){return <>
 <header className={'spine '+(['','architecture','lobby'].includes(page)?'over':'paper')}>
 <a href="/" aria-label="72 West home"><img src="/assets/mark.svg" alt="72 West"/></a>
 <nav>{[['architecture','Architecture'],['lobby','Arrival'],['workspaces','Workspaces'],['explorer','Explore floors']].map(([n,t])=><a key={n} aria-current={n===page?'page':undefined} href={'/'+n}>{t}</a>)}</nav>
-<a href="#visit" className="reserve">Schedule a visit <span>↗</span></a>
+<a href="#visit" className="reserve" data-interest={page.startsWith('offices/')?page.slice(8):undefined}>Schedule a visit <span>↗</span></a>
 <button id="menu" aria-label="Open menu" aria-haspopup="dialog"><i/><i/></button>
 </header>
 <dialog id="directory" aria-label="Property navigation"><button aria-label="Close menu">Close　×</button>

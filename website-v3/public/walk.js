@@ -64,6 +64,9 @@ export async function enter(id,options={}){
  session={close,api:{close}}
  on(ui.close,'click',()=>close())
  ui.designs(designsFor(id),design,swap)
+ const book=ui.root.querySelector('.walkBook'),form=document.getElementById('visit')
+ if(form&&id!=='lobby'){book.hidden=false;book.dataset.interest=id
+  on(book,'click',()=>{close();requestAnimationFrame(()=>{form.scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>form.querySelector('input:not([hidden])')?.focus({preventScroll:true}),reduce?0:700)})})}
  on(window,'popstate',()=>close())
 
  try{
@@ -754,7 +757,7 @@ function trap(e,root){
 function overlay(title,touch,design){
  const root=document.createElement('div')
  root.className='walk'+(touch?' touch':'');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Walkthrough · '+title)
- root.innerHTML=`<div class="walkTop"><div class="walkTitle"><small>Walkthrough · ${design?'Concept design · Illustrative':'Illustrative fit-out'}</small><strong></strong></div><div class="walkDesign" role="group" aria-label="Interior design" hidden></div><div class="walkMood" role="group" aria-label="Lighting"></div><button class="walkLights" aria-pressed="true">Lights on</button><button class="walkClose">Exit <span aria-hidden="true">✕</span></button></div>
+ root.innerHTML=`<div class="walkTop"><div class="walkTitle"><small>Walkthrough · ${design?'Concept design · Illustrative':'Illustrative fit-out'}</small><strong></strong></div><div class="walkDesign" role="group" aria-label="Interior design" hidden></div><div class="walkMood" role="group" aria-label="Lighting"></div><button class="walkLights" aria-pressed="true">Lights on</button><button class="walkBook" hidden>Book a viewing</button><button class="walkClose">Exit <span aria-hidden="true">✕</span></button></div>
 <div class="walkLoad" aria-live="polite"><div><i></i><p></p></div></div>
 <div class="walkHint">${touch?'Drag to look · Use the pad to walk · Tap a door to open it · Double-tap the floor to go there':'Click to steer with the mouse · W A S D to walk · Click a door or press F to open it · Double-click the floor to go there · H hides your body · Esc to release'}</div>
 <div class="walkCross" aria-hidden="true"></div><div class="walkToast" aria-live="polite"></div>

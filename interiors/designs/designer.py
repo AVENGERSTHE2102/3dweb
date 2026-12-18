@@ -97,7 +97,7 @@ def materials(sc):
     material('Felt', tex='felt_ochre', rough=1.) ; TILE['Felt'] = 1
     material('Rug', tex=sc['rug'], rough=1.)
     for i, c in enumerate(sc['books']): material('Book%d' % i, c, .7)
-    for i in range(6): material('Art%d' % i, tex='art_%d' % i, rough=.8)
+    for i in range(6): material('Art%d' % i, tex='art_%d' % i, rough=.8, two=True)
 
 # ---------------------------------------------------------------- batched geometry
 BATCH = {}

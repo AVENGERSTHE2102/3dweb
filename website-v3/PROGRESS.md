@@ -15,3 +15,10 @@ Three illustrative fit-outs (Atelier, Club, Commons) for each of the five office
 
 ## Before launch
 tools/smoke.cjs against an isolated local server with LEAD_VOLUME=.tmp only. Synthetic office context, 422 invalid, 403 foreign origin, repeated 201 and one persisted row, anonymous export 401. Do not run against live leads. Current session uses .tmp, launcher defaults to .data. No real enquiries delivered. Configure .env.example, Supabase database/001_initial.sql then 002_api.sql, roles and notification delivery. Verify protected workflows and delivery retries against staging. Confirm developer approvals, measured areas and carpet basis, legal and MahaRERA details, verified contacts, location coordinates, privacy, domain and search verification (SEARCH_CONSOLE and BING_VERIFICATION). Keep PUBLIC_LAUNCH disabled until approval. No deployment.
+
+## Conversion and responsive pass (Dec 2026)
+- Scroll runway and plan-lift now show the Atelier concept design for each office; concept art is two-sided so it renders in WebGL.
+- Booking paths: header "Schedule a visit", the Designs section and the walkthrough ("Book a viewing") all land on #visit with the current office preselected; a one-line privacy assurance sits under the submit button.
+- Touch: 44 px targets for the header CTA, footer links, FAQ summaries and form fields; 16 px inputs (no iOS zoom); 22 px consent checkbox.
+- Walkthrough bar: phone pins Exit and Book a viewing top right; tablet (741–1180 px) wraps the title to its own row.
+- Audit (iPhone 13, iPad Mini portrait/landscape; 15 routes): 0 horizontal overflow. Remaining sub-44 px items are Act I links and 9–11 px Act I labels, left as final.
