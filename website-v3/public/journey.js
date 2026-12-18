@@ -42,7 +42,7 @@ for(const btn of all('[data-compare]'))btn.onclick=()=>{const id=btn.dataset.com
  for(const b of all('[data-compare]'))b.setAttribute('aria-pressed',chosen.includes(b.dataset.compare))
  for(const a of all('[data-unit]'))a.hidden=!chosen.includes(a.dataset.unit)
 }
-let api,rooms,frame=0,last=-1,active=null
+let api,rooms,frame=0,last=-1,active=null,walking=false,resync=()=>{}
 async function load(host,id,mode){
  rooms=await import('/rooms.js');const result=await rooms.mount(host,id,mode)
  if(result){api=result;return result}
@@ -72,14 +72,25 @@ if(run&&!light){
  host.addEventListener('failed',()=>host.style.opacity='0')
  el('[data-reset]').onclick=()=>api?.reset()
  host.addEventListener('paint',()=>sync())
- const sync=()=>{frame=0;const r=run.getBoundingClientRect(),t=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))
+ const sync=()=>{frame=0;if(walking)return;const r=run.getBoundingClientRect(),t=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))
  host.style.opacity=host.classList.contains('on')?Math.min(1,t*7,(1-t)*8):0
  if(near&&!active&&!busy&&!api){busy=true;load(host,run.dataset.room,'walk').then(()=>{last=-1;sync()}).catch(()=>host.dataset.failed='true').finally(()=>busy=false)}
  if(api&&!active&&near&&last!==t){api.seek(t);last=t}
  }
  new IntersectionObserver(([e])=>{near=e.isIntersecting;sync()},{rootMargin:'200px'}).observe(run)
+ resync=sync
  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(sync)},{passive:true})
 }
+for(const b of all('[data-walk]'))b.onclick=async()=>{
+ if(walking)return
+ walking=true;b.disabled=true
+ try{
+  const walk=await import('/walk.js')
+  rooms?.stop();api=null
+  await walk.enter(b.dataset.walk,{title:b.dataset.title,opener:b,quality:light?'low':undefined,onClose:()=>{walking=false;b.disabled=false;last=-1;resync()}})
+ }catch{walking=false;b.disabled=false}
+}
+if(location.hash==='#walk')el('[data-walk]')?.click()
 function close(){
  if(!active)return
  rooms?.stop();api=null;active.host.remove();active.svg.hidden=false;active.svg.style.visibility='';active.b.textContent='Lift the plan into 3D';active=null
