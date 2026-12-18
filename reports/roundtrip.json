@@ -1,0 +1,202 @@
+{
+  "bytes": 2864980,
+  "primitives": 102,
+  "embedded": true,
+  "textureImages": 6,
+  "blend": [
+    "IGU3",
+    "IGU0"
+  ],
+  "before": {
+    "meshObjects": 155,
+    "triangles": 66960,
+    "bounds": [
+      [
+        -14.994999885559082,
+        -2.380000114440918,
+        -0.5799999833106995
+      ],
+      [
+        14.994999885559082,
+        20.7549991607666,
+        41.75
+      ]
+    ],
+    "floors": {
+      "Floor_00": [
+        0.0,
+        22
+      ],
+      "Floor_01": [
+        6.2,
+        11
+      ],
+      "Floor_02": [
+        9.7,
+        13
+      ],
+      "Floor_03": [
+        13.2,
+        12
+      ],
+      "Floor_04": [
+        16.7,
+        13
+      ],
+      "Floor_05": [
+        20.2,
+        13
+      ],
+      "Floor_06": [
+        23.7,
+        12
+      ],
+      "Floor_07": [
+        27.2,
+        17
+      ],
+      "Floor_08": [
+        30.7,
+        17
+      ],
+      "Floor_09": [
+        34.2,
+        10
+      ]
+    },
+    "noUV": [],
+    "badNormals": 0,
+    "badMesh": [],
+    "noParent": [],
+    "materials": [
+      "Basalt",
+      "Cement",
+      "Cove",
+      "Fabric",
+      "Foliage",
+      "Granite",
+      "IGU0",
+      "IGU3",
+      "Ink",
+      "LED",
+      "Leather",
+      "Lime",
+      "Nickel",
+      "Pearl",
+      "Plaster",
+      "Titanium",
+      "Travertine",
+      "Walnut"
+    ],
+    "missingImages": []
+  },
+  "after": {
+    "meshObjects": 155,
+    "triangles": 66960,
+    "bounds": [
+      [
+        -14.994999885559082,
+        -2.380000114440918,
+        -0.5799999833106995
+      ],
+      [
+        14.994999885559082,
+        20.7549991607666,
+        41.75
+      ]
+    ],
+    "floors": {
+      "Floor_00": [
+        0.0,
+        22
+      ],
+      "Floor_01": [
+        6.2,
+        11
+      ],
+      "Floor_02": [
+        9.7,
+        13
+      ],
+      "Floor_03": [
+        13.2,
+        12
+      ],
+      "Floor_04": [
+        16.7,
+        13
+      ],
+      "Floor_05": [
+        20.2,
+        13
+      ],
+      "Floor_06": [
+        23.7,
+        12
+      ],
+      "Floor_07": [
+        27.2,
+        17
+      ],
+      "Floor_08": [
+        30.7,
+        17
+      ],
+      "Floor_09": [
+        34.2,
+        10
+      ]
+    },
+    "noUV": [],
+    "badNormals": 0,
+    "badMesh": [],
+    "noParent": [],
+    "materials": [
+      "Basalt",
+      "Cement",
+      "Cove",
+      "Fabric",
+      "Foliage",
+      "Granite",
+      "IGU0",
+      "IGU3",
+      "Ink",
+      "LED",
+      "Leather",
+      "Lime",
+      "Nickel",
+      "Pearl",
+      "Plaster",
+      "Titanium",
+      "Travertine",
+      "Walnut"
+    ],
+    "missingImages": []
+  },
+  "decoded": {
+    "Basalt_color": [
+      256,
+      256
+    ],
+    "Cement_color": [
+      256,
+      256
+    ],
+    "Granite_color": [
+      256,
+      256
+    ],
+    "Titanium_color": [
+      256,
+      256
+    ],
+    "Travertine_color": [
+      256,
+      256
+    ],
+    "Walnut_color": [
+      256,
+      256
+    ]
+  }
+}

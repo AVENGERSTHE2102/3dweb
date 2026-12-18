@@ -1,0 +1,16 @@
+.recovery/
+temp/
+interiors/temp/
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+.npm/
+.tmp/
+.next/
+.browsers/
+.data/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts

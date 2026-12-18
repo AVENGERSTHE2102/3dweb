@@ -1,0 +1,353 @@
+{
+  "front": {
+    "points": [
+      [
+        "crown L",
+        [
+          114,
+          74
+        ],
+        [
+          114.3,
+          74.78
+        ],
+        0.84
+      ],
+      [
+        "crown C",
+        [
+          400,
+          100
+        ],
+        [
+          404.58,
+          105.46
+        ],
+        7.13
+      ],
+      [
+        "crown R",
+        [
+          674,
+          28
+        ],
+        [
+          676.15,
+          28.63
+        ],
+        2.24
+      ],
+      [
+        "base",
+        [
+          100,
+          863
+        ],
+        [
+          93.24,
+          867.45
+        ],
+        8.09
+      ],
+      [
+        "canopy",
+        [
+          705,
+          739
+        ],
+        [
+          697.21,
+          742.21
+        ],
+        8.42
+      ],
+      [
+        "crown leaf",
+        [
+          207,
+          110
+        ],
+        [
+          206.05,
+          109.43
+        ],
+        1.11
+      ],
+      [
+        "crown leaf",
+        [
+          255,
+          110
+        ],
+        [
+          253.79,
+          109.43
+        ],
+        1.34
+      ],
+      [
+        "crown leaf",
+        [
+          302,
+          110
+        ],
+        [
+          301.54,
+          109.43
+        ],
+        0.73
+      ],
+      [
+        "crown leaf",
+        [
+          615,
+          65
+        ],
+        [
+          617.6,
+          63.29
+        ],
+        3.12
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          673
+        ],
+        [
+          150.49,
+          671.69
+        ],
+        2.0
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          603
+        ],
+        [
+          150.49,
+          601.36
+        ],
+        2.23
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          531
+        ],
+        [
+          150.49,
+          531.04
+        ],
+        1.51
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          460
+        ],
+        [
+          150.49,
+          460.71
+        ],
+        1.67
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          390
+        ],
+        [
+          150.49,
+          390.38
+        ],
+        1.56
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          321
+        ],
+        [
+          150.49,
+          320.06
+        ],
+        1.78
+      ],
+      [
+        "flank leaf",
+        [
+          152,
+          250
+        ],
+        [
+          150.49,
+          249.73
+        ],
+        1.54
+      ]
+    ],
+    "meanPixels": 2.831875
+  },
+  "perspective": {
+    "points": [
+      [
+        "near",
+        [
+          253,
+          35
+        ],
+        [
+          263.49,
+          31.39
+        ],
+        11.1
+      ],
+      [
+        "left end",
+        [
+          494,
+          150
+        ],
+        [
+          507.77,
+          132.93
+        ],
+        21.94
+      ],
+      [
+        "centre",
+        [
+          519,
+          166
+        ],
+        [
+          505.37,
+          173.77
+        ],
+        15.69
+      ],
+      [
+        "right start",
+        [
+          657,
+          124
+        ],
+        [
+          628.75,
+          142.75
+        ],
+        33.91
+      ],
+      [
+        "right end",
+        [
+          730,
+          164
+        ],
+        [
+          703.23,
+          175.64
+        ],
+        29.19
+      ],
+      [
+        "near plinth",
+        [
+          265,
+          885
+        ],
+        [
+          254.06,
+          889.06
+        ],
+        11.67
+      ],
+      [
+        "far plinth",
+        [
+          751,
+          870
+        ],
+        [
+          729.49,
+          875.35
+        ],
+        22.16
+      ]
+    ],
+    "meanPixels": 20.80857142857143
+  },
+  "leaves": 27,
+  "packed": [
+    "Basalt_color.png",
+    "Basalt_normal.png",
+    "Basalt_rough.png",
+    "Cement_color.png",
+    "Cement_normal.png",
+    "Cement_rough.png",
+    "front-reference.webp",
+    "Granite_color.png",
+    "Granite_normal.png",
+    "Granite_rough.png",
+    "perspective-reference.webp",
+    "Road_color.png",
+    "Road_normal.png",
+    "Road_rough.png",
+    "Titanium_color.png",
+    "Titanium_normal.png",
+    "Titanium_rough.png",
+    "Travertine_color.png",
+    "Travertine_normal.png",
+    "Travertine_rough.png",
+    "Walnut_color.png",
+    "Walnut_normal.png",
+    "Walnut_rough.png"
+  ],
+  "meshIssues": [],
+  "cameras": [
+    "front",
+    "perspective",
+    "left",
+    "right",
+    "entrance",
+    "facade",
+    "elevated",
+    "rooftop",
+    "rear",
+    "Dolly"
+  ],
+  "evaluatedVertices": 460564,
+  "evaluatedTriangles": 815084,
+  "1": [
+    0.0,
+    6.2,
+    9.7,
+    13.2,
+    16.7,
+    20.2,
+    23.7,
+    27.2,
+    30.7,
+    34.2
+  ],
+  "689": [
+    0.0,
+    7.75,
+    12.8,
+    17.85,
+    22.9,
+    27.95,
+    33.0,
+    38.05,
+    43.1,
+    48.15
+  ]
+}

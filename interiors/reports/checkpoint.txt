@@ -1,0 +1,2 @@
+{'triangles': 222116, 'vertices': 380180, 'textureBytes': 21495808, 'bytes': 16323352, 'masterBytes': 4540752, 'keys': 103, 'renders': 23}
+Use ./build-interiors.ps1 -Resume to finish missing plates. See reports/assumptions.md.

@@ -1,0 +1,15 @@
+{
+ "bytes": 660276,
+ "masterBytes": 184112,
+ "triangles": 5516,
+ "vertices": 10584,
+ "meshes": 95,
+ "textureBytes": 2097152,
+ "textures": 2,
+ "missingRoots": [],
+ "invalid": [],
+ "materials": 7,
+ "noUV": [],
+ "keys": 10,
+ "rayHits": []
+}

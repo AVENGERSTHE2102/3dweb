@@ -1,0 +1,25 @@
+{
+  "version": "5.3.1",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "threads": 12,
+  "RAM": 16873545728,
+  "storage": [
+    107373129728,
+    53070376960,
+    54302752768
+  ],
+  "image": [
+    1150,
+    1368
+  ],
+  "OPTIX": [
+    "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  ],
+  "OPTIXSeconds": 7.645060062408447,
+  "CUDA": [
+    "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  ],
+  "CUDASeconds": 0.7630565166473389,
+  "EEVEESeconds": 27.82728409767151,
+  "roundtrip": 1
+}

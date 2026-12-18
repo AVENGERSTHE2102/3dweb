@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 735" fill="none">
+<polyline points="0,0 365,0 365,735 0,735 0,0" stroke="#e34247" stroke-width="2"/>
+<polyline points="110,735 265,735" stroke="#16cb77" stroke-width="2"/>
+<polyline points="0,80 0,185" stroke="#16cb77" stroke-width="2"/>
+<polyline points="0,215 0,320" stroke="#16cb77" stroke-width="2"/>
+<polyline points="0,735 365,735" stroke="#0088ff" stroke-width="2"/>
+<polyline points="92,422 157,422 157,617 92,617 92,422" stroke="#b25c19" stroke-width="2"/>
+<polyline points="308,47 338,47 338,77 308,77 308,47" stroke="#b25c19" stroke-width="2"/>
+<polyline points="225,785 225,690 223,400 183,218 69,130" stroke="#0bb5a7" stroke-width="2"/>
+</svg>

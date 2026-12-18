@@ -1,0 +1,12 @@
+{
+  "sha256": "88ccfefb20c53cfe6658dd521b3ff7475a467b485110ae1a8cc03dd6c9cb3816",
+  "uniqueTriangles": 38080,
+  "degenerate": 0,
+  "inverted": 0,
+  "uvZero": 0,
+  "duplicates": [],
+  "vertexRecords": 73824,
+  "rgb8MAE": 0.05102752639517345,
+  "p99": 1.0,
+  "max": 27.0
+}

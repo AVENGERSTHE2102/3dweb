@@ -1,0 +1,11 @@
+node_modules/
+.npm/
+.tmp/
+.next/
+.browsers/
+.data/
+.env*
+!.env.example
+*.tsbuildinfo
+reports/*.png
+next-env.d.ts

@@ -1,0 +1,72 @@
+{
+  "Basalt": {
+    "rgb": [
+      65,
+      73,
+      85
+    ],
+    "roughness": 0.34,
+    "metallic": 0.72,
+    "size": 1024
+  },
+  "Titanium": {
+    "rgb": [
+      106,
+      110,
+      120
+    ],
+    "roughness": 0.39,
+    "metallic": 0.64,
+    "size": 2048
+  },
+  "Granite": {
+    "rgb": [
+      167,
+      161,
+      150
+    ],
+    "roughness": 0.68,
+    "metallic": 0,
+    "size": 2048
+  },
+  "Travertine": {
+    "rgb": [
+      209,
+      192,
+      165
+    ],
+    "roughness": 0.23,
+    "metallic": 0,
+    "size": 2048
+  },
+  "Cement": {
+    "rgb": [
+      173,
+      171,
+      163
+    ],
+    "roughness": 0.7,
+    "metallic": 0,
+    "size": 1024
+  },
+  "Road": {
+    "rgb": [
+      56,
+      57,
+      61
+    ],
+    "roughness": 0.44,
+    "metallic": 0,
+    "size": 1024
+  },
+  "Walnut": {
+    "rgb": [
+      133,
+      83,
+      47
+    ],
+    "roughness": 0.43,
+    "metallic": 0,
+    "size": 1024
+  }
+}

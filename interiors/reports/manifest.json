@@ -1,0 +1,374 @@
+{
+  "assets": {
+    "ground-floor": {
+      "bytes": 660276,
+      "masterBytes": 184112,
+      "triangles": 5516,
+      "vertices": 10584,
+      "meshes": 95,
+      "textureBytes": 2097152,
+      "textures": 2,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 7,
+      "noUV": [],
+      "keys": 10,
+      "rayHits": [],
+      "master": "blender/ground-floor.blend",
+      "model": "exports/ground-floor.glb",
+      "spec": "specifications/ground-floor.json",
+      "path": "cameras/ground-floor.json",
+      "plates": {
+        "renders/ground-floor-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/ground-floor-cutaway.png": [
+          1280,
+          845
+        ]
+      },
+      "units": [
+        "Office01",
+        "Office02",
+        "Lobby",
+        "Lift1",
+        "Lift2",
+        "Stair",
+        "Parking",
+        "RearStair"
+      ]
+    },
+    "lobby": {
+      "bytes": 1323116,
+      "masterBytes": 546356,
+      "triangles": 22232,
+      "vertices": 28100,
+      "meshes": 37,
+      "textureBytes": 2359296,
+      "textures": 3,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 16,
+      "noUV": [],
+      "keys": 9,
+      "rayHits": [],
+      "master": "blender/lobby.blend",
+      "model": "exports/lobby.glb",
+      "spec": "specifications/lobby.json",
+      "path": "cameras/lobby.json",
+      "plates": {
+        "renders/lobby-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/lobby-cutaway.png": [
+          1280,
+          845
+        ],
+        "renders/lobby-interior.png": [
+          2048,
+          1352
+        ]
+      },
+      "units": [
+        "Reception"
+      ]
+    },
+    "ninth-floor": {
+      "bytes": 846680,
+      "masterBytes": 227891,
+      "triangles": 7768,
+      "vertices": 14784,
+      "meshes": 165,
+      "textureBytes": 2097152,
+      "textures": 2,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 7,
+      "noUV": [],
+      "keys": 15,
+      "rayHits": [],
+      "master": "blender/ninth-floor.blend",
+      "model": "exports/ninth-floor.glb",
+      "spec": "specifications/ninth-floor.json",
+      "path": "cameras/ninth-floor.json",
+      "plates": {
+        "renders/ninth-floor-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/ninth-floor-cutaway.png": [
+          1280,
+          845
+        ]
+      },
+      "units": [
+        "Office01",
+        "Office02",
+        "Office03",
+        "Office04",
+        "Office05",
+        "Office06",
+        "Lobby",
+        "Lift1",
+        "Lift2",
+        "Stair",
+        "WC448",
+        "WC420"
+      ]
+    },
+    "office-01": {
+      "bytes": 1318592,
+      "masterBytes": 378800,
+      "triangles": 15868,
+      "vertices": 28128,
+      "meshes": 41,
+      "textureBytes": 2621440,
+      "textures": 4,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 12,
+      "noUV": [],
+      "keys": 11,
+      "rayHits": [],
+      "master": "blender/office-01.blend",
+      "model": "exports/office-01.glb",
+      "spec": "specifications/office-01.json",
+      "path": "cameras/office-01.json",
+      "plates": {
+        "renders/office-01-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/office-01-cutaway.png": [
+          1280,
+          845
+        ],
+        "renders/office-01-interior.png": [
+          2048,
+          1352
+        ]
+      },
+      "units": [
+        "Office01"
+      ]
+    },
+    "office-02": {
+      "bytes": 1245132,
+      "masterBytes": 344288,
+      "triangles": 15024,
+      "vertices": 26088,
+      "meshes": 43,
+      "textureBytes": 2621440,
+      "textures": 4,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 12,
+      "noUV": [],
+      "keys": 9,
+      "rayHits": [],
+      "master": "blender/office-02.blend",
+      "model": "exports/office-02.glb",
+      "spec": "specifications/office-02.json",
+      "path": "cameras/office-02.json",
+      "plates": {
+        "renders/office-02-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/office-02-cutaway.png": [
+          1280,
+          845
+        ],
+        "renders/office-02-interior.png": [
+          2048,
+          1352
+        ]
+      },
+      "units": [
+        "Office02"
+      ]
+    },
+    "office-03": {
+      "bytes": 4123832,
+      "masterBytes": 1101992,
+      "triangles": 61536,
+      "vertices": 107664,
+      "meshes": 44,
+      "textureBytes": 2621440,
+      "textures": 4,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 14,
+      "noUV": [],
+      "keys": 12,
+      "rayHits": [],
+      "master": "blender/office-03.blend",
+      "model": "exports/office-03.glb",
+      "spec": "specifications/office-03.json",
+      "path": "cameras/office-03.json",
+      "plates": {
+        "renders/office-03-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/office-03-cutaway.png": [
+          1280,
+          845
+        ],
+        "renders/office-03-interior.png": [
+          2048,
+          1352
+        ]
+      },
+      "units": [
+        "Office03"
+      ]
+    },
+    "office-04": {
+      "bytes": 3023392,
+      "masterBytes": 812578,
+      "triangles": 43800,
+      "vertices": 76416,
+      "meshes": 43,
+      "textureBytes": 2621440,
+      "textures": 4,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 13,
+      "noUV": [],
+      "keys": 13,
+      "rayHits": [],
+      "master": "blender/office-04.blend",
+      "model": "exports/office-04.glb",
+      "spec": "specifications/office-04.json",
+      "path": "cameras/office-04.json",
+      "plates": {
+        "renders/office-04-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/office-04-cutaway.png": [
+          1280,
+          845
+        ],
+        "renders/office-04-interior.png": [
+          2048,
+          1352
+        ]
+      },
+      "units": [
+        "Office04"
+      ]
+    },
+    "proposed-full-floor": {
+      "bytes": 2898412,
+      "masterBytes": 706514,
+      "triangles": 42144,
+      "vertices": 72720,
+      "meshes": 86,
+      "textureBytes": 2359296,
+      "textures": 3,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 11,
+      "noUV": [],
+      "keys": 9,
+      "rayHits": [],
+      "master": "blender/proposed-full-floor.blend",
+      "model": "exports/proposed-full-floor.glb",
+      "spec": "specifications/proposed-full-floor.json",
+      "path": "cameras/proposed-full-floor.json",
+      "plates": {
+        "renders/proposed-full-floor-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/proposed-full-floor-cutaway.png": [
+          1280,
+          845
+        ]
+      },
+      "units": [
+        "Suite",
+        "Lobby",
+        "Parking",
+        "Stair",
+        "RearStair",
+        "Lift1",
+        "Lift2"
+      ]
+    },
+    "typical-floor": {
+      "bytes": 883920,
+      "masterBytes": 238221,
+      "triangles": 8228,
+      "vertices": 15696,
+      "meshes": 181,
+      "textureBytes": 2097152,
+      "textures": 2,
+      "missingRoots": [],
+      "invalid": [],
+      "materials": 7,
+      "noUV": [],
+      "keys": 15,
+      "rayHits": [],
+      "master": "blender/typical-floor.blend",
+      "model": "exports/typical-floor.glb",
+      "spec": "specifications/typical-floor.json",
+      "path": "cameras/typical-floor.json",
+      "plates": {
+        "renders/typical-floor-iso.png": [
+          2048,
+          1352
+        ],
+        "renders/typical-floor-cutaway.png": [
+          1280,
+          845
+        ]
+      },
+      "units": [
+        "Office01",
+        "Office02",
+        "Office03",
+        "Office04",
+        "Office05",
+        "Office06",
+        "Lobby",
+        "Lift1",
+        "Lift2",
+        "Stair",
+        "Parking",
+        "RearStair",
+        "WC423",
+        "WC398"
+      ]
+    }
+  },
+  "totals": {
+    "triangles": 222116,
+    "vertices": 380180,
+    "textureBytes": 21495808,
+    "bytes": 16323352,
+    "masterBytes": 4540752,
+    "keys": 103,
+    "renders": 23
+  },
+  "unit": "metre",
+  "up": "Y",
+  "externalLevels": [
+    0,
+    6.2,
+    9.7,
+    13.2,
+    16.7,
+    20.2,
+    23.7,
+    27.2,
+    30.7,
+    34.2
+  ],
+  "switch": "Cut from exterior entrance camera to lobby Entrance0. Switch at lift. Match Office01 through Office04 only to typical-floor. No spatial registration.",
+  "controller": "scripts/tour.mjs"
+}

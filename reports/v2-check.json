@@ -1,0 +1,236 @@
+{
+  "size": 77583280,
+  "images": {
+    "After sunset | atmosphere": [
+      [
+        2048,
+        1024
+      ],
+      true
+    ],
+    "Basalt_color.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Basalt_normal.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Basalt_rough.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Cement_color.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Cement_normal.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Cement_rough.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Coastal daylight | atmosphere": [
+      [
+        2048,
+        1024
+      ],
+      true
+    ],
+    "front-reference.webp": [
+      [
+        1150,
+        1368
+      ],
+      true
+    ],
+    "Granite_color.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Granite_normal.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Granite_rough.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "perspective-reference.webp": [
+      [
+        1199,
+        1312
+      ],
+      true
+    ],
+    "Road_color.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Road_normal.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Road_rough.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Titanium_color.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Titanium_normal.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Titanium_rough.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Travertine_color.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Travertine_normal.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Travertine_rough.png": [
+      [
+        2048,
+        2048
+      ],
+      true
+    ],
+    "Walnut_color.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Walnut_normal.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ],
+    "Walnut_rough.png": [
+      [
+        1024,
+        1024
+      ],
+      true
+    ]
+  },
+  "worlds": [
+    "After sunset",
+    "Coastal daylight"
+  ],
+  "views": [
+    "front",
+    "perspective",
+    "left",
+    "right",
+    "entrance",
+    "facade",
+    "elevated",
+    "rooftop",
+    "rear",
+    "glass",
+    "Dolly"
+  ],
+  "leaves": 27,
+  "1": [
+    0.0,
+    6.2,
+    9.7,
+    13.2,
+    16.7,
+    20.2,
+    23.7,
+    27.2,
+    30.7,
+    34.2
+  ],
+  "689": [
+    0.0,
+    7.75,
+    12.8,
+    17.85,
+    22.9,
+    27.95,
+    33.0,
+    38.05,
+    43.1,
+    48.15
+  ],
+  "720": [
+    0.0,
+    6.2,
+    9.7,
+    13.2,
+    16.7,
+    20.2,
+    23.7,
+    27.2,
+    30.7,
+    34.2
+  ],
+  "checkedV1": 69,
+  "changedV1": []
+}

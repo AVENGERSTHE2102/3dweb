@@ -1,0 +1,109 @@
+﻿{
+  "basis": "Hand-picked on 799x950 front and 868x950 oblique. Assumed 20 px/m front, about 3.5 m typical. No survey.",
+  "front": {
+    "edges": [
+      114,
+      389,
+      557,
+      674
+    ],
+    "base": 863,
+    "canopy": [
+      739,
+      770
+    ],
+    "crowns": [
+      74,
+      100,
+      28
+    ],
+    "bands": [
+      673,
+      603,
+      531,
+      460,
+      390,
+      321,
+      250
+    ],
+    "centralSlabs": [
+      665,
+      594,
+      523,
+      452,
+      382,
+      313,
+      243,
+      173
+    ],
+    "leaves": [
+      [
+        207,
+        110
+      ],
+      [
+        255,
+        110
+      ],
+      [
+        302,
+        110
+      ],
+      [
+        615,
+        65
+      ]
+    ],
+    "piers": [
+      123,
+      178,
+      332,
+      382,
+      565,
+      666
+    ]
+  },
+  "metres": {
+    "width": 28,
+    "depth": 19,
+    "ground": 6.2,
+    "pitch": 3.5,
+    "heights": [
+      39.45,
+      38.15,
+      41.75
+    ],
+    "edges": [
+      -14,
+      -0.25,
+      8.15,
+      14
+    ],
+    "glassSetbacks": [
+      0.44,
+      1.25,
+      0.44
+    ],
+    "mullions": [
+      0.065,
+      0.16
+    ],
+    "bandHeight": 1.15
+  },
+  "ratio": 0.6706586826347305,
+  "officeRows": 9,
+  "columns": {
+    "left": [
+      2,
+      6,
+      2
+    ],
+    "central": 4,
+    "right": "3 main bays and split lights",
+    "side": "front glazed return, two slit stacks separated by graphite piers"
+  },
+  "appearance": "Cool blue grey reflective panes, warm linear strips and intermittent desks, charcoal fluted rails and silver incisions. 3+1 almond crowns with central ribs, paired arcing veins and pierced gaps. Paired side plaques on seven bands, triple centre and single right on top two.",
+  "ground": "Continuous deep fascia with stone piers, transparent multi-bay retail, central lobby, shallow plinth.",
+  "conflicts": "Oblique foreshortens right wing and reverses apparent crown heights. Centre looks projecting relative to deep side reveals. Use front vertical grid and recess behind outer frames. Oblique side crown repeated on left only. Door and furniture locations vary.",
+  "inferred": "Depth, hidden walls, doors, service core, internal arrangements, roof plant and scale conjectural. Front near orthographic, oblique low shifted approximately 40mm."
+}

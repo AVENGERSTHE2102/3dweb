@@ -1,0 +1,28 @@
+﻿# 72 West interior studies
+
+## Evidence and scale
+
+The ten source WebPs were found under the exterior project's references folder and copied intact. Each plan uses its namesake image. The original 2west-logo-smooth.svg supplies the lobby curves. Only the background rectangle is omitted. Office-interiors.webp guides colors, glazing and furniture, not delivered specifications. No availability or construction status is inferred.
+
+The office outlines enclose the printed areas of 35.43, 23.11, 102.98 and 70.94 square metres. This is an area calibration of traced boundaries, not surveyed wall centres. Floor scales of 17.1, 21.1, 23 and 22.5 px/m for ground, typical, ninth and proposed approximate the lift and lobby dimensions. Do not dimension construction from these assets. The proposed plan prints approximately 260.42 square metres / 2,800 square feet. Its desk and meeting arrangement is illustrative. The ninth floor extends Office 01 across the tower footprint. Do not substitute the small furnished Office 01 there.
+
+All plans use source pixel coordinates from top left. Blender coordinates are (x/scale,-y/scale,z). Rooms are orthogonal polygons. Doors and windows split wall runs. Partition arrays have endpoints, optional solid flag and owner. Items use top-left bounds then optional orientation and owner. Routes use centre points. SVG and overlays use red perimeter, purple partitions, blue windows, green doors, brown bounding boxes and teal route. At branches shared walls are assigned once to one unit. Solo views can therefore expose shared edges. Lobby SVG is an inferred layout, not a projection of the photograph.
+
+Lobby dimensions of 3.65 by 7.35 metres and ceiling at 3.25 metres are staging assumptions from the perspective and core. Office ceilings use 3 metres. The exterior specification gives an inferred 28 by 19 metre shell. The typical traced footprint spans about 26.7 by 18.4 metres including service areas. The exterior entrance camera looks from negative Y toward positive Y. Exterior GLB floors ascend from zero to 6.2 metres and then at 3.5 metre intervals to 34.2. No verified common origin, facade registration or physical lift connection exists. Use a match cut from the existing entrance camera to Entrance0 and a lift cut to Overview.
+
+## Scope and limits
+
+Silhouettes, room zoning and principal desks are traced. Window breaks, slab offsets, structural posts, door leaves and swings, sanitaryware, shafts, stairs and tower equipment are approximate. Tower decks are schematic. Cars, road context, detailed lift machinery, plumbing, every service ledge and exact column schedules are omitted. Ground shops have inferred entries. Floor plans illustrate the architecture separately from office fit-outs. Solid doors and internal glazing are static, with a hideable Doors layer. Circulation is illustrative. Rooms have repeated furniture, simplified upholstery and blank displays. Exterior light is a studio sky without a streetscape. The marble is procedural rather than an exact bookmatched slab. The lobby has simplified elevator fronts and no artwork reproduction. These are visualization studies, not verified photorealistic replicas.
+
+## Viewing and integration
+
+Run View-Interiors.cmd on Windows and choose a scene. Use the 72 West sidebar tab to switch shots or toggle layers. Choose a shot to reset visibility. The custom panel is registered by the launcher, not embedded in the blend. Use F12 for Cycles. For web use createTour(scene, pathJSON, camera, THREE) from scripts/tour.mjs. Drive seek(progress) from GSAP in either direction. Call select('Office03', true) to isolate or select(null) to reset. Use layer('ProposedFurniture', false) to hide illustrative desks. Dispose the controller before unloading each GLB. Provide environment light and tone mapping in the host. The web maps approximate the shaders and omit master bevel modifiers, light objects and baked GI.
+
+Keys are in glTF space, metres, Y up, quaternion XYZW, vertical FOV in degrees for 1:0.66. Use linear position segments with eased progress, quaternion slerp and a hard change at cut keys. The JSON governs visibility and cuts. Blender contains editable camera poses and lens animation but its default interpolation does not implement those cuts. The path check casts centre rays at camera height and offsets of minus 0.67 and 1.17 metres on continuous segments with the commanded hidden layers excluded. A hit forces a cut. This is not swept clearance, clipping certification, wheelchair access or egress validation. Meeting and cabin views aim from circulation. Cabin views target the main desk in each furnished plan through the nearest circulation viewpoint and may include intervening partitions. No browser frame rate or production integration was tested.
+
+## Rebuild
+
+Use build-interiors.ps1 from Windows PowerShell with the local Blender, Python, Pillow and NumPy. Use -Resume for missing plates or -ModelsOnly to skip rendering. Run a full rebuild after changing plans. The script reads the exterior V2 geometry helpers and original SVG. Materials and furniture are embedded in the masters, with library copies for appending. The optional Node check reads the existing Three.js module without writing to the website. It exercises exported hierarchy names and controller state using proxy meshes, not GPU rendering.
+
+The interrupted first inventory did not finish. The replacement baseline covers project source and deliverables from the resumed run, excluding interiors, generated caches, temp, Git metadata and installed node_modules. It cannot certify the interval before recovery.
+
