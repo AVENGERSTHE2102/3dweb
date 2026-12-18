@@ -115,7 +115,10 @@ body:has(#directory[open]){overflow:hidden}
 .walk.ready .walkView{opacity:1}
 .walkTop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:18px;padding:20px var(--x);background:linear-gradient(#0c1114b3,#0c111400)}
 .walkTitle{margin-right:auto}.walkTitle strong{display:block;margin-top:6px;font-size:clamp(20px,2vw,30px);font-weight:440;letter-spacing:-.05em}
-.walkMood{display:flex;border:1px solid #fff4;background:#0c111466;backdrop-filter:blur(10px)}
+.walkMood,.walkDesign{display:flex;border:1px solid #fff4;background:#0c111466;backdrop-filter:blur(10px)}
+.walkDesign[hidden]{display:none}
+.walkDesign button{padding:10px 14px;font-size:13px;white-space:nowrap}
+.walkDesign button[aria-pressed=true]{background:var(--orange,#F58633);color:#fff}
 .walkMood button,.walkLights,.walkClose{padding:10px 14px;font-size:13px;white-space:nowrap}
 .walkMood button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .walkLights{border:1px solid #fff4;background:#0c111466;backdrop-filter:blur(10px)}.walkLights[aria-pressed=true]:before{content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 8px var(--sun)}
@@ -136,5 +139,17 @@ body:has(#directory[open]){overflow:hidden}
 .walkStick{display:none;position:absolute;left:22px;bottom:96px;z-index:2;width:116px;height:116px;border-radius:50%;border:1px solid #fff5;background:#0c111466;backdrop-filter:blur(8px);touch-action:none}
 .walkStick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffffdd}
 .walk.touch .walkStick{display:block}
-@media(max-width:740px){.walkTop{flex-wrap:wrap;gap:10px;padding:14px var(--x)}.walkTitle{flex-basis:100%}.walkMood button,.walkLights,.walkClose{padding:8px 10px;font-size:12px}.walkClose{position:absolute;top:14px;right:var(--x)}
+@media(max-width:740px){.walkTop{flex-wrap:wrap;gap:10px;padding:14px var(--x)}.walkTitle{flex-basis:100%}.walkMood button,.walkDesign button,.walkLights,.walkClose{padding:8px 10px;font-size:12px}.walkClose{position:absolute;top:14px;right:var(--x)}
 .walkHint{top:auto;bottom:228px}.walkPlaces{bottom:18px;max-width:none;right:var(--x);flex-wrap:nowrap;overflow-x:auto}.walkPlaces button{flex:none}.walkMapBox{bottom:auto;top:128px;width:min(120px,calc(100px*var(--ar,1)))}.walkStick{bottom:80px}}
+
+/* Concept designs */
+.designs .tabs{display:flex;margin:28px 0 22px}
+.designs figure{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:3vw;align-items:start;margin:0}
+.designs figure[hidden]{display:none}
+.designs figure>img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}
+.designs figcaption img{width:100%;display:block;background:#eef0ee;margin-bottom:22px}
+.designs h3{font-size:34px;margin:0 0 10px;font-weight:500}
+.designs figcaption p{font-size:15px;line-height:1.55;margin:0 0 22px;max-width:340px}
+.designs .note{font-size:13px;opacity:.7;margin-top:22px;max-width:620px}
+@media(max-width:740px){.designs figure{display:block}.designs figcaption{margin-top:20px}.designs h3{font-size:26px}}
+.designs .walkIn{margin-top:0;background:var(--ink);color:#fff}

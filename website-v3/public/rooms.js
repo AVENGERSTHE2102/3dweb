@@ -14,7 +14,7 @@ export async function mount(host,id,mode){
  const disposeModel=()=>model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
  if(token!==generation){disposeModel();return}
  if(id==='lobby'){
- const tex=await new T.TextureLoader().loadAsync('/assets/enamel.png')
+ const tex=await new T.TextureLoader().loadAsync('/assets/enamel.webp')
  if(token!==generation){tex.dispose();disposeModel();return}
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  model.traverse(o=>{if(/^72[_ ]?West/i.test(o.name))o.userData.sign=true})

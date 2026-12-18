@@ -87,9 +87,10 @@ for(const b of all('[data-walk]'))b.onclick=async()=>{
  try{
   const walk=await import('/walk.js')
   rooms?.stop();api=null
-  await walk.enter(b.dataset.walk,{title:b.dataset.title,opener:b,quality:light?'low':undefined,onClose:()=>{walking=false;b.disabled=false;last=-1;resync()}})
+  await walk.enter(b.dataset.walk,{title:b.dataset.title,design:b.dataset.design,opener:b,quality:light?'low':undefined,onClose:()=>{walking=false;b.disabled=false;last=-1;resync()}})
  }catch{walking=false;b.disabled=false}
 }
+for(const b of all('[data-scheme]'))b.onclick=()=>{const box=b.closest('.designs');for(const t of box.querySelectorAll('[data-scheme]'))t.setAttribute('aria-pressed',t===b);for(const f of box.querySelectorAll('[data-design-view]'))f.hidden=f.dataset.designView!==b.dataset.scheme}
 if(location.hash==='#walk')el('[data-walk]')?.click()
 function close(){
  if(!active)return

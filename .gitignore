@@ -14,3 +14,9 @@ node_modules/
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+
+# Regenerable design outputs (python designer.py build ...); web copies live in website-v3/public/assets/designs
+interiors/designs/sculta/node_modules
+interiors/designs/exports/
+interiors/designs/blender/
+interiors/designs/renders/

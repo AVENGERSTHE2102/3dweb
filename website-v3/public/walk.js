@@ -10,7 +10,7 @@ import {UnrealBloomPass} from './vendor/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from './vendor/postprocessing/OutputPass.js'
 import {read} from './resources.js'
 
-const EYE=1.56,RADIUS=.18,TIGHT=.13,CELL=.05,WALK=1.45,HURRY=2.9,ROUTE=1.7
+const EYE=1.47,RADIUS=.18,TIGHT=.13,CELL=.05,WALK=1.45,HURRY=2.9,ROUTE=1.7
 const MOODS={
  day:{label:'Day',sun:4,sunColor:'#fff3e2',elev:30,turn:0,hemi:.6,sky:'#dfe9f7',ground:'#b5a38c',env:.6,led:.7,lamp:3.2,exposure:.92,bloom:.06},
  golden:{label:'Golden hour',sun:6.5,sunColor:'#ff8f45',elev:8,turn:.55,hemi:.2,sky:'#f4b98c',ground:'#4f3a30',env:.28,led:1.1,lamp:3.6,exposure:.95,bloom:.12},
@@ -20,22 +20,28 @@ let session=null
 export function active(){return !!session}
 export function exit(){session?.close()}
 
-export async function enter(id,{title='',opener=null,quality,onClose}={}){
+export const DESIGNS={atelier:'Atelier',club:'Club',commons:'Commons'}
+const DESIGNED=['office-01','office-02','office-03','office-04','proposed-full-floor']
+export function designsFor(id){return DESIGNED.includes(id)?Object.keys(DESIGNS):[]}
+
+export async function enter(id,options={}){
+ const {title='',opener=null,quality,onClose,start:resume=null}=options
+ const design=designsFor(id).includes(options.design)?options.design:designsFor(id)[0]||null
  if(session)return session.api
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
  const touch=matchMedia('(pointer:coarse)').matches
  const tier=quality||new URLSearchParams(location.search).get('quality')||(touch||navigator.connection?.saveData||(navigator.hardwareConcurrency||8)<4||navigator.deviceMemory<=4?'low':'high')
- const ui=overlay(title,touch)
+ const ui=overlay(title,touch,design)
  document.body.append(ui.root)
  const scrollLock=document.documentElement.style.overflow
  document.documentElement.style.overflow='hidden'
- if(location.hash!=='#walk')history.pushState({walk:id},'',location.pathname+location.search+'#walk')
+ if(location.hash!=='#walk'&&!resume)history.pushState({walk:id},'',location.pathname+location.search+'#walk')
  ui.close.focus({preventScroll:true})
 
  let dead=false,frame=0
  const cleanup=[]
  const on=(target,type,fn,opts)=>{target.addEventListener(type,fn,opts);cleanup.push(()=>target.removeEventListener(type,fn,opts))}
- function close(){
+ function close(swap){
   if(dead)return
   dead=true;session=null
   cancelAnimationFrame(frame)
@@ -43,17 +49,29 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
   for(const fn of cleanup.splice(0))try{fn()}catch{}
   ui.root.remove()
   document.documentElement.style.overflow=scrollLock
+  if(swap)return
   if(location.hash==='#walk')history.replaceState(history.state,'',location.pathname+location.search)
   opener?.focus({preventScroll:true})
   onClose?.()
  }
+ let me=null
+ function swap(next){
+  if(next===design||dead)return
+  const at=me&&{x:me.x,z:me.z,yaw:me.yaw,pitch:me.pitch,mood:ui.root.dataset.mood}
+  close(true)
+  enter(id,{...options,design:next,start:at||{}})
+ }
  session={close,api:{close}}
- on(ui.close,'click',close)
- on(window,'popstate',close)
+ on(ui.close,'click',()=>close())
+ ui.designs(designsFor(id),design,swap)
+ on(window,'popstate',()=>close())
 
  try{
   ui.status('Loading the space')
-  const [data,tour]=await Promise.all([read(id,'glb',3),read(id,'json',3)])
+  const base='/assets/designs/'+id+'-'+design
+  const [data,tour]=design
+   ?await Promise.all([fetch(base+'.glb').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}),fetch(base+'.json').then(r=>r.json())])
+   :await Promise.all([read(id,'glb',3),read(id,'json',3)])
   if(dead)return
   const {scene:model}=await new GLTFLoader().parseAsync(data,'')
   if(dead){dispose(model);return}
@@ -84,15 +102,21 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
 
   // Materials and categories from the "<Space> <Category> <Material>" naming
   const anis=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-  const cat=o=>(o.name.match(/\b(ProposedFurniture|Furniture|Ceiling|Doors|External|Partitions|Slab|Core)\b/)||(o.parent&&o.parent.name.match(/\b(ProposedFurniture|Furniture|Ceiling|Doors|External|Partitions|Slab|Core)\b/))||[])[1]||''
-  const meshes=[],solids=[],floors=[],emitters={led:[],glow:[]},glass=[]
+  const CATS=/(?:^|[\s_])(ProposedFurniture|Furniture|Ceiling|Doors|External|Partitions|Slab|Core|Frames|Decor|Lighting)(?=[\s_\d]|$)/
+  const cat=o=>{for(let n=o;n&&n!==model;n=n.parent){const m=n.name.match(CATS);if(m)return m[1]}return ''}
+  const leafOf=o=>{for(let n=o;n&&n!==model;n=n.parent)if(/^Door[\s_]\d+$/.test(n.name))return n;return null}
+  const meshes=[],solids=[],floors=[],emitters={led:[],glow:[]},glass=[],leaves=new Map()
   model.updateMatrixWorld(true)
   model.traverse(o=>{
    if(!o.isMesh)return
-   const kind=cat(o),m=o.material
+   const kind=cat(o),m=o.material,leaf=leafOf(o)
+   if(leaf){if(!leaves.has(leaf))leaves.set(leaf,[]);leaves.get(leaf).push(o)}
    if(kind==='Doors'||o.userData.sign){o.visible=false;return}
    for(const t of ['map','normalMap','roughnessMap'])if(m[t])m[t].anisotropy=anis
    o.castShadow=o.receiveShadow=true
+   if(m.name==='Sheer'){Object.assign(m,{transparent:true,depthWrite:false});m.side=T.DoubleSide;o.castShadow=false}
+   if(/^Leaf/.test(m.name))m.side=T.DoubleSide
+   if(m.name==='Shade'){emitters.glow.push(o);m.userData.base=m.emissiveIntensity||1}
    if(/Glass|IGU/.test(m.name)){
     Object.assign(m,{transparent:true,opacity:.09,roughness:.04,metalness:0,depthWrite:false,envMapIntensity:.25});m.color.set('#d5dedc');m.side=T.DoubleSide
     o.castShadow=false;glass.push(o)
@@ -102,7 +126,8 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
    if(m.name==='Screen')m.roughness=.18
    if(/Stone|Marble/.test(m.name))m.roughness=Math.min(m.roughness,.32)
    if(kind==='Slab')floors.push(o)
-   else if(kind!=='Ceiling'&&!glass.includes(o)||kind==='External'||kind==='Partitions')solids.push(o)
+   else if(leaf){}
+   else if(kind!=='Ceiling'&&!glass.includes(o)&&m.name!=='Sheer'||kind==='External'||kind==='Partitions')solids.push(o)
    meshes.push(o)
   })
   scene.add(model)
@@ -114,6 +139,7 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
   await tick()
   if(dead)return
   const grid=buildGrid(solids,floors,box)
+  const doors=hinges(leaves,tour?.doors,grid)
 
   // Light: sun through the main glazing, fixtures at the LED clusters, sky fill
   ui.status('Setting the light')
@@ -187,14 +213,53 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
 
   // Player
   const places=placesFrom(tour,grid)
-  const start=places[0]||{x:centre.x,z:centre.z,yaw:0}
+  const start=resume?.x!==undefined?resume:places[0]||{x:centre.x,z:centre.z,yaw:0}
   const spot=grid.nearest(start.x,start.z)
-  const me={x:spot.x,z:spot.z,yaw:start.yaw,pitch:-.04,vx:0,vz:0,stride:0,bob:0}
+  me={x:spot.x,z:spot.z,yaw:start.yaw||0,pitch:resume?.pitch??-.04,vx:0,vz:0,stride:0,bob:0}
+  const body=avatar(tier!=='low')
+  scene.add(body.legs,cam);cam.add(body.arms)
+  cleanup.push(()=>body.dispose())
+  let showBody=true,nudged=0
   let route=null,dirty=true,locked=false,lastMove=0
   const keys=new Set(),stick={x:0,y:0}
   ui.places(places,i=>go(places[i]))
   ui.map(grid,places,(x,z)=>go({x,z}))
-  setMood('day')
+  setMood(MOODS[resume?.mood]?resume.mood:'day')
+  ui.root.dataset.doors=doors.length
+
+  // Doors: click a leaf to swing it away from you; routes open doors on the way
+  const leafParts=doors.flatMap(d=>d.parts)
+  function swing(d){const c=d.hinge.clone().addScaledVector(d.axis,d.width/2),px=me.x-c.x,pz=me.z-c.z,a=1.62
+   const dx=d.axis.x*Math.cos(a)+d.axis.z*Math.sin(a),dz=-d.axis.x*Math.sin(a)+d.axis.z*Math.cos(a)
+   return dx*px+dz*pz>0?-1:1}
+  function toggle(d,open=d.goal===0){
+   const set=[d,d.mate].filter(Boolean)
+   if(!open&&set.some(x=>{const i=grid.cell(me.x,me.z);return i>=0&&grid.doorAt[i]===x.k})){ui.toast('Step out of the doorway first');return}
+   for(const x of set){if(open&&x.angle<.02)x.sign=swing(x);x.goal=open?1:0}
+   if(open)body.reach()
+   dirty=true
+  }
+  let doorTargets=null
+  function doorHit(x,y,range=7){
+   const r=canvas.getBoundingClientRect()
+   ndc.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);ray.setFromCamera(ndc,cam)
+   doorTargets||=pickable.concat(leafParts.filter(o=>glass.includes(o)))
+   const hit=ray.intersectObjects(doorTargets,false).find(h=>h.object.visible)
+   return hit&&hit.distance<range?doors.find(d=>d.parts.includes(hit.object))||null:null
+  }
+  function animateDoors(dt){
+   let moving=false
+   for(const d of doors){
+    if(d.angle===d.goal)continue
+    d.angle=d.goal>d.angle?Math.min(d.goal,d.angle+dt/.75):Math.max(d.goal,d.angle-dt/.75)
+    const e=d.angle*d.angle*(3-2*d.angle)
+    d.node.rotation.y=d.base+d.sign*1.62*e
+    grid.shut[d.k]=d.angle<.45?1:0
+    moving=true
+   }
+   if(moving)ui.root.dataset.open=doors.filter(d=>d.angle>.5).length
+   if(moving){dirty=true;renderer.shadowMap.needsUpdate=true}
+  }
 
   function go(p){
    const goalCell=grid.nearest(p.x,p.z)
@@ -214,6 +279,8 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
    const k=e.code
    if(/^Digit[1-9]$/.test(k)&&places[+k.slice(5)-1]){go(places[+k.slice(5)-1]);return}
    if(k==='KeyL'){setMood(mood,!lightsOn);return}
+   if(k==='KeyF'||k==='KeyO'){const r=canvas.getBoundingClientRect(),door=doorHit(r.left+r.width/2,r.top+r.height/2)||nearDoor();if(door)toggle(door);else ui.toast('No door within reach');return}
+   if(k==='KeyH'){showBody=!showBody;body.arms.visible=body.legs.visible=showBody;dirty=true;return}
    if(k==='KeyN'){const order=Object.keys(MOODS);setMood(order[(order.indexOf(mood)+1)%order.length]);return}
    if(/^(KeyW|KeyA|KeyS|KeyD|KeyQ|KeyE|Arrow\w+|ShiftLeft|ShiftRight)$/.test(k)){e.preventDefault();keys.add(k);route=null;ui.hint(false)}
   })
@@ -242,6 +309,8 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
    if(!drag||drag.id!==e.pointerId)return
    const tap=!drag.moved;drag=null
    if(!tap||e.type==='pointercancel')return
+   const door=doorHit(e.clientX,e.clientY)
+   if(door){clearTimeout(clickTimer.id);toggle(door);return}
    if(e.pointerType!=='mouse'){
     const t=performance.now()
     if(t-lastTap<320){lastTap=0;walkTo(e.clientX,e.clientY)}else lastTap=t
@@ -252,9 +321,10 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
   }
   on(canvas,'pointerup',up);on(canvas,'pointercancel',up)
   on(canvas,'dblclick',e=>{clearTimeout(clickTimer.id);walkTo(e.clientX,e.clientY)})
-  on(canvas,'click',()=>{if(locked){const r=canvas.getBoundingClientRect();walkTo(r.left+r.width/2,r.top+r.height/2)}})
+  on(canvas,'click',()=>{if(locked){const r=canvas.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,door=doorHit(x,y);if(door)toggle(door);else walkTo(x,y)}})
   on(canvas,'wheel',e=>{e.preventDefault();cam.userData.fov=T.MathUtils.clamp((cam.userData.fov||0)+e.deltaY*.02,-22,14);dirty=true},{passive:false})
   ui.stick((x,y)=>{stick.x=x;stick.y=y;if(x||y){route=null;ui.hint(false)}})
+  function nearDoor(){let best=null,bd=1.8;for(const d of doors){const c=d.hinge.clone().addScaledVector(d.axis,d.width/2),dist=Math.hypot(c.x-me.x,c.z-me.z),f=((c.x-me.x)*-Math.sin(me.yaw)+(c.z-me.z)*-Math.cos(me.yaw))/(dist||1);if(dist<bd&&f>.2){bd=dist;best=d}}return best}
   function look(dx,dy){me.yaw+=dx;me.pitch=T.MathUtils.clamp(me.pitch+dy,-1.3,1.25);route&&(route.yaw=undefined);dirty=true}
 
   // Floor picking
@@ -290,14 +360,18 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
    if(document.hidden)return
    const dt=Math.min(.05,(t-last)/1000);last=t
    if(mix.t<1){mix.t=Math.min(1,mix.t+dt/1.4);step(mix.t);dirty=true}
+   animateDoors(dt)
    move(dt)
-   if(hover.on&&!drag&&!locked&&dirty){const p=floorAt(hover.x,hover.y);ring.visible=!!p;if(p)ring.position.set(p.x,p.y+.012,p.z)}
+   if(hover.on&&!drag&&!locked&&dirty){const door=doors.length&&doorHit(hover.x,hover.y),p=door?null:floorAt(hover.x,hover.y);canvas.style.cursor=door?'pointer':'';ring.visible=!!p;if(p)ring.position.set(p.x,p.y+.012,p.z)}
    else if(locked&&dirty&&frames%3===0){const r=canvas.getBoundingClientRect(),p=floorAt(r.left+r.width/2,r.top+r.height/2);ring.visible=!!p;if(p)ring.position.set(p.x,p.y+.012,p.z)}
    if(!dirty)return
    dirty=false;frames++
    cam.position.set(me.x,EYE+me.bob,me.z)
    cam.rotation.set(me.pitch,me.yaw,0)
-   const fov=(cam.aspect<1?76:66)+(cam.userData.fov||0)
+   const speed=Math.hypot(me.vx,me.vz)
+   body.update(me,speed,dt,me.pitch)
+   if(speed>.05&&tier!=='low'&&frames%2===0)renderer.shadowMap.needsUpdate=true
+   const fov=(cam.aspect<1?72:62)+(cam.userData.fov||0)
    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
    const t0=performance.now()
    if(composer)composer.render(dt);else renderer.render(scene,cam)
@@ -330,7 +404,14 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
     const p=route.points[route.i],dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz)
     if(d<.06)route.i++
     else{
-     tx=dx/d*Math.min(ROUTE,d*4);tz=dz/d*Math.min(ROUTE,d*4)
+     let hold=false
+     for(let s=.1;s<Math.min(1.1,d);s+=.05){const i=grid.cell(me.x+dx/d*s,me.z+dz/d*s),k=i>=0?grid.doorAt[i]:0
+      if(!k)continue
+      const door=doors[k-1];if(door.goal===0)toggle(door,true)
+      if(door.angle<.55&&s<.5)hold=true
+      break}
+     const pace=hold?0:Math.min(ROUTE,d*4)
+     tx=dx/d*pace;tz=dz/d*pace
      const want=Math.atan2(-dx,-dz)
      me.yaw+=angle(want-me.yaw)*Math.min(1,dt*(d>.5?4:1.5))
      me.pitch+=(-.04-me.pitch)*Math.min(1,dt*3)
@@ -348,7 +429,8 @@ export async function enter(id,{title='',opener=null,quality,onClose}={}){
    else if(grid.step(me.x,me.z,nx,nz)){me.x=nx;me.z=nz}
    else if(grid.step(me.x,me.z,nx,me.z)){me.x=nx;me.vz*=.5}
    else if(grid.step(me.x,me.z,me.x,nz)){me.z=nz;me.vx*=.5}
-   else{me.vx=me.vz=0}
+   else{me.vx=me.vz=0
+    const i=grid.cell(nx,nz);if(i>=0&&grid.doorAt[i]&&grid.shut[grid.doorAt[i]]&&performance.now()-nudged>2500){nudged=performance.now();ui.toast(touch?'Tap the door to open it':'Click the door or press F to open it')}}
    if(!reduce){me.stride+=v*dt*5.6;me.bob=Math.sin(me.stride)*.016*Math.min(1,v/WALK)}
    lastMove=performance.now();dirty=true
   }
@@ -414,7 +496,8 @@ function buildGrid(solids,floors,box){
  const cell=(x,z)=>{const cx=Math.floor((x-minX)/CELL),cz=Math.floor((z-minZ)/CELL);return cx<0||cz<0||cx>=W||cz>=H?-1:cz*W+cx}
  const free=(x,z)=>{const i=cell(x,z);return i>=0&&open[i]===1}
  // Walking: clear cells, or any step that does not move closer to an obstacle (lets you leave a tight spot)
- const step=(x0,z0,x,z)=>{const i=cell(x,z);if(i<0||!tight[i])return false;if(open[i])return true;const j=cell(x0,z0);return j>=0&&dist[i]>=dist[j]-1e-4}
+ const doorAt=new Int16Array(N),shut=new Uint8Array(64)
+ const step=(x0,z0,x,z)=>{const i=cell(x,z);if(i<0||!tight[i])return false;if(doorAt[i]&&shut[doorAt[i]])return false;if(open[i])return true;const j=cell(x0,z0);return j>=0&&dist[i]>=dist[j]-1e-4}
  const reach=(x,z)=>{const i=cell(x,z);return i>=0&&tight[i]===1}
  const at=i=>({x:minX+(i%W+.5)*CELL,z:minZ+(Math.floor(i/W)+.5)*CELL})
  function nearest(x,z){
@@ -458,7 +541,7 @@ function buildGrid(solids,floors,box){
   while(k<raw.length-1){let j=raw.length-1;while(j>k+1&&!clear(raw[k].x,raw[k].z,raw[j].x,raw[j].z))j--;out.push(raw[j]);k=j}
   return out
  }
- return {W,H,minX,minZ,solid,open,free,step,reach,nearest,route}
+ return {W,H,minX,minZ,solid,open,free,step,reach,nearest,route,cell,doorAt,shut}
 }
 
 class Heap{
@@ -481,7 +564,86 @@ function triDist(px,pz,ax,az,bx,bz,cx,cz){
 }
 function seg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l)):0;return Math.hypot(px-ax-t*dx,pz-az-t*dz)}
 function angle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+
+// Door leaves: pivot at the hinge (node origin). Closed leaves block their opening cells.
+function hinges(leaves,meta,grid){
+ const out=[],v=new T.Vector3()
+ for(const [node,parts] of leaves){
+  const k=out.length+1;if(k>=64)break
+  node.updateMatrixWorld(true)
+  const hinge=node.getWorldPosition(new T.Vector3())
+  // Leaf direction and width from its geometry, in world space
+  let far=0,tip=hinge.clone()
+  for(const o of parts){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);v.y=hinge.y;const d=v.distanceTo(hinge);if(d>far){far=d;tip.copy(v)}}}
+  const axis=tip.clone().sub(hinge).setY(0).normalize(),width=far
+  const info=meta?.find(d=>d.name.replace(/\s/g,'_')===node.name)
+  const d={k,node,parts,hinge,axis,width,base:node.rotation.y,angle:0,goal:0,sign:1,glass:!!info?.glass}
+  const n=Math.ceil(width/(CELL*.5))
+  for(let s=0;s<=n;s++){const t=s/n,x=hinge.x+axis.x*width*t,z=hinge.z+axis.z*width*t
+   for(let ox=-3;ox<=3;ox++)for(let oz=-3;oz<=3;oz++){if(Math.hypot(ox,oz)*CELL>RADIUS*.95)continue;const i=grid.cell(x+ox*CELL,z+oz*CELL);if(i>=0&&!grid.doorAt[i])grid.doorAt[i]=k}}
+  grid.shut[k]=1
+  out.push(d)
+ }
+ // Pair double leaves that share an opening
+ for(const a of out)a.mate=out.find(b=>b!==a&&b.hinge.distanceTo(a.hinge)<a.width*2.3&&a.axis.dot(b.axis)<-.9&&a.hinge.clone().addScaledVector(a.axis,a.width).distanceTo(b.hinge.clone().addScaledVector(b.axis,b.width))<.2)||null
+ return out
+}
 function avgY(list){let s=0,n=0;const v=new T.Vector3();for(const o of list){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);s+=v.y;n++}}return n?s/n:2.75}
+
+// First-person body: legs and a shadow-only torso in the world, arms attached to the camera
+function avatar(shadows){
+ const mat=(color,rough=.8)=>new T.MeshStandardMaterial({color,roughness:rough})
+ const sleeve=mat('#2f3a46',.9),skin=mat('#c39274',.55),trouser=mat('#34363a',.85),shoe=mat('#1b1a19',.45),sole=mat('#d9d4cb',.7)
+ const ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})
+ const all=[sleeve,skin,trouser,shoe,sole,ghost],geos=[]
+ const g=x=>{geos.push(x);return x}
+ const mesh=(geo,m,cast=true)=>{const o=new T.Mesh(g(geo),m);o.castShadow=cast&&shadows;o.receiveShadow=true;return o}
+ // Legs
+ const legs=new T.Group(),hipY=.9,parts=[]
+ for(const side of [-1,1]){
+  const hip=new T.Group();hip.position.set(side*.1,hipY,.01)
+  const thigh=mesh(new T.CapsuleGeometry(.068,.34,4,10),trouser);thigh.position.y=-.21;hip.add(thigh)
+  const knee=new T.Group();knee.position.y=-.43;hip.add(knee)
+  const shin=mesh(new T.CapsuleGeometry(.055,.34,4,10),trouser);shin.position.y=-.2;knee.add(shin)
+  const foot=new T.Group();foot.position.y=-.43;knee.add(foot)
+  const boot=mesh(new T.BoxGeometry(.1,.075,.27),shoe);boot.position.set(0,0,-.09);foot.add(boot)
+  const sl=mesh(new T.BoxGeometry(.104,.02,.275),sole,false);sl.position.set(0,-.045,-.09);foot.add(sl)
+  legs.add(hip);parts.push({hip,knee,foot,side})
+ }
+ // Torso and head only cast shadows, so the camera never sees inside them
+ const torso=mesh(new T.CapsuleGeometry(.17,.42,4,12),ghost);torso.scale.set(1,1,.62);torso.position.set(0,1.18,.1);legs.add(torso)
+ const head=mesh(new T.SphereGeometry(.11,12,10),ghost);head.position.set(0,1.58,.06);legs.add(head)
+ // Arms in camera space: sleeves and hands at the lower edge of the view
+ const arms=new T.Group(),hands=[]
+ for(const side of [-1,1]){
+  const arm=new T.Group();arm.position.set(side*.25,-.33,-.2);arm.scale.setScalar(.62)
+  const fore=mesh(new T.CapsuleGeometry(.05,.3,4,10),sleeve,false);fore.rotation.x=-1.15;fore.rotation.z=side*.22;fore.position.set(-side*.03,.06,-.14);arm.add(fore)
+  const cuff=mesh(new T.CylinderGeometry(.052,.054,.04,12),sleeve,false);cuff.rotation.x=-1.15;cuff.position.set(-side*.065,.15,-.3);arm.add(cuff)
+  const hand=mesh(new T.BoxGeometry(.085,.035,.11),skin,false);hand.position.set(-side*.075,.165,-.37);hand.rotation.set(-.35,side*.15,side*.25);arm.add(hand)
+  const thumb=mesh(new T.CapsuleGeometry(.014,.045,3,6),skin,false);thumb.position.set(-side*.115,.17,-.35);thumb.rotation.set(-1.2,0,side*.6);arm.add(thumb)
+  arms.add(arm);hands.push(arm)
+ }
+ for(const o of [arms])o.traverse(m=>{if(m.isMesh)m.renderOrder=5})
+ let reach=0
+ return {legs,arms,
+  reach(){reach=1},
+  update(me,v,dt,pitch){
+   legs.position.set(me.x,0,me.z);legs.rotation.y=me.yaw
+   const amp=Math.min(1,v/1.45),ph=me.stride*.5
+   for(const p of parts){const s=Math.sin(ph+(p.side>0?Math.PI:0))
+    p.hip.rotation.x=s*.42*amp
+    p.knee.rotation.x=Math.max(0,Math.cos(ph+(p.side>0?Math.PI:0)))*.7*amp
+    p.foot.rotation.x=-p.hip.rotation.x*.5-p.knee.rotation.x*.4}
+   // Keep the arms low when looking down at the feet, sway with the stride
+   const down=Math.max(0,-pitch-.35)
+   reach=Math.max(0,reach-dt*2.2)
+   const r=Math.sin(Math.min(1,reach)*Math.PI)
+   hands.forEach((a,i)=>{const side=i?1:-1,sw=Math.sin(ph+(i?0:Math.PI))*.018*amp
+    a.position.set(side*(.2-(i?r*.06:0)),-.255-down*.2+Math.abs(Math.cos(ph))*.006*amp+(i?r*.1:0),-.12+sw-(i?r*.12:0))
+    a.rotation.x=(i?r*.5:0)-.12})
+  },
+  dispose(){geos.forEach(x=>x.dispose());all.forEach(m=>m.dispose())}}
+}
 
 // Area-weighted clusters of emissive geometry, merged to a light budget
 function fixtures(list,grid,budget){
@@ -571,7 +733,7 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 
 async function enamel(model,cleanup){
  model.traverse(o=>{if(/^72[_ ]?West/i.test(o.name))o.traverse(m=>m.userData.sign=true)})
- const tex=await new T.TextureLoader().loadAsync('/assets/enamel.png').catch(()=>null)
+ const tex=await new T.TextureLoader().loadAsync('/assets/enamel.webp').catch(()=>null)
  if(!tex)return
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  const plate=new T.Mesh(new T.PlaneGeometry(.826,1.077),new T.MeshStandardMaterial({map:tex,alphaTest:.39,roughness:.38,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.24}))
@@ -589,12 +751,12 @@ function trap(e,root){
 
 // ---------- interface ----------
 
-function overlay(title,touch){
+function overlay(title,touch,design){
  const root=document.createElement('div')
  root.className='walk'+(touch?' touch':'');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Walkthrough · '+title)
- root.innerHTML=`<div class="walkTop"><div class="walkTitle"><small>Walkthrough · Illustrative fit-out</small><strong></strong></div><div class="walkMood" role="group" aria-label="Lighting"></div><button class="walkLights" aria-pressed="true">Lights on</button><button class="walkClose">Exit <span aria-hidden="true">✕</span></button></div>
+ root.innerHTML=`<div class="walkTop"><div class="walkTitle"><small>Walkthrough · ${design?'Concept design · Illustrative':'Illustrative fit-out'}</small><strong></strong></div><div class="walkDesign" role="group" aria-label="Interior design" hidden></div><div class="walkMood" role="group" aria-label="Lighting"></div><button class="walkLights" aria-pressed="true">Lights on</button><button class="walkClose">Exit <span aria-hidden="true">✕</span></button></div>
 <div class="walkLoad" aria-live="polite"><div><i></i><p></p></div></div>
-<div class="walkHint">${touch?'Drag to look · Use the pad to walk · Double-tap the floor to go there':'Click to steer with the mouse · W A S D to walk · Shift to hurry · Double-click the floor to go there · Esc to release'}</div>
+<div class="walkHint">${touch?'Drag to look · Use the pad to walk · Tap a door to open it · Double-tap the floor to go there':'Click to steer with the mouse · W A S D to walk · Click a door or press F to open it · Double-click the floor to go there · H hides your body · Esc to release'}</div>
 <div class="walkCross" aria-hidden="true"></div><div class="walkToast" aria-live="polite"></div>
 <div class="walkPlaces" role="group" aria-label="Go to"></div>
 <div class="walkMapBox"><canvas class="walkMap" aria-label="Plan. Select a point to walk there."></canvas><canvas class="walkMe" aria-hidden="true"></canvas></div>
@@ -606,6 +768,11 @@ function overlay(title,touch){
  return {
   root,close:q('.walkClose'),
   status(t){q('.walkLoad p').textContent=t},
+  designs(list,current,pick){
+   const box=q('.walkDesign');box.hidden=!list.length;box.innerHTML=''
+   for(const k of list){const b=document.createElement('button');b.textContent=DESIGNS[k];b.dataset.design=k;b.setAttribute('aria-pressed',k===current);b.onclick=()=>pick(k);box.append(b)}
+   root.dataset.design=current||''
+  },
   toast(t){const el=q('.walkToast');el.textContent=t;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1800)},
   hint(on){if(hinted===on)return;hinted=on;q('.walkHint').classList.toggle('off',!on)},
   mood(current,lights,handlers){
@@ -617,7 +784,7 @@ function overlay(title,touch){
   places(list,go){const box=q('.walkPlaces');list.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`<span aria-hidden="true">${i+1}</span>${p.name}`;b.onclick=()=>go(i);box.append(b)})},
   map(grid,places,go){
    const c=q('.walkMap'),ctx=c.getContext('2d'),img=ctx.createImageData(grid.W,grid.H)
-   c.width=me.width=grid.W;c.height=me.height=grid.H
+   c.width=me.width=grid.W;c.height=me.height=grid.H;c.dataset.origin=grid.minX.toFixed(3)+','+grid.minZ.toFixed(3)+','+CELL
    for(let i=0;i<grid.W*grid.H;i++){const o=i*4
     if(grid.solid[i]){img.data[o]=16;img.data[o+1]=20;img.data[o+2]=22;img.data[o+3]=235}
     else if(grid.open[i]){img.data[o]=244;img.data[o+1]=244;img.data[o+2]=239;img.data[o+3]=225}
