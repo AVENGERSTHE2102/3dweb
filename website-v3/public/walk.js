@@ -232,7 +232,8 @@ export async function enter(id,options={}){
 
   // Doors: click a leaf to swing it away from you; routes open doors on the way
   const leafParts=doors.flatMap(d=>d.parts)
-  function swing(d){const c=d.hinge.clone().addScaledVector(d.axis,d.width/2),px=me.x-c.x,pz=me.z-c.z,a=1.62
+  function swing(d){if(d.out){const a=1.62,dx=d.axis.x*Math.cos(a)+d.axis.z*Math.sin(a),dz=-d.axis.x*Math.sin(a)+d.axis.z*Math.cos(a);return dx*d.out.x+dz*d.out.z>0?1:-1}
+   const c=d.hinge.clone().addScaledVector(d.axis,d.width/2),px=me.x-c.x,pz=me.z-c.z,a=1.62
    const dx=d.axis.x*Math.cos(a)+d.axis.z*Math.sin(a),dz=-d.axis.x*Math.sin(a)+d.axis.z*Math.cos(a)
    return dx*px+dz*pz>0?-1:1}
   function toggle(d,open=d.goal===0){
@@ -580,7 +581,7 @@ function hinges(leaves,meta,grid){
   for(const o of parts){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);v.y=hinge.y;const d=v.distanceTo(hinge);if(d>far){far=d;tip.copy(v)}}}
   const axis=tip.clone().sub(hinge).setY(0).normalize(),width=far
   const info=meta?.find(d=>d.name.replace(/\s/g,'_')===node.name)
-  const d={k,node,parts,hinge,axis,width,base:node.rotation.y,angle:0,goal:0,sign:1,glass:!!info?.glass}
+  const d={k,node,parts,hinge,axis,width,base:node.rotation.y,angle:0,goal:0,sign:1,glass:!!info?.glass,out:info?.out?new T.Vector3(info.out[0],0,info.out[2]):null}
   const n=Math.ceil(width/(CELL*.5))
   for(let s=0;s<=n;s++){const t=s/n,x=hinge.x+axis.x*width*t,z=hinge.z+axis.z*width*t
    for(let ox=-3;ox<=3;ox++)for(let oz=-3;oz<=3;oz++){if(Math.hypot(ox,oz)*CELL>RADIUS*.95)continue;const i=grid.cell(x+ox*CELL,z+oz*CELL);if(i>=0&&!grid.doorAt[i])grid.doorAt[i]=k}}

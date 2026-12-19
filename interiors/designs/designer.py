@@ -276,6 +276,9 @@ class Plan:
     def xy(self, x, y): return (x / self.s, -y / self.s)
 
 DOORS = []      # door meta for the web
+import os
+DZ = float(os.environ.get('DOORZONE', '1'))  # 0 switches the door keep-out off (for comparisons)
+OPENINGS = []   # doorless passages: (A, B) across the gap, metres
 def door_assembly(A, B, glass, cat, ext, room):
     """A,B: wall line endpoints (m). Builds frame, transom and separate hinged leaves."""
     ax = Vector((B[0] - A[0], B[1] - A[1], 0)); L = ax.length; u = ax.normalized(); nrm = Vector((-u.y, u.x, 0))
@@ -410,6 +413,7 @@ class Grid:
         self.inside = [[None] * self.W for _ in range(self.Hh)]
         self.block = [[0] * self.W for _ in range(self.Hh)]
         self.reserve = [[0] * self.W for _ in range(self.Hh)]
+        self.door = [[0] * self.W for _ in range(self.Hh)]
     def ij(self, x, y): return int((x - self.x0) / self.c), int((y - self.y0) / self.c)
     def xy(self, i, j): return self.x0 + (i + .5) * self.c, self.y0 + (j + .5) * self.c
     def ok(self, i, j): return 0 <= i < self.W and 0 <= j < self.Hh
@@ -429,6 +433,34 @@ class Grid:
                 px, py = self.xy(i, j); dx, dy = px - x, py - y
                 u = c * dx + t * dy; v = -t * dx + c * dy
                 if abs(u) <= W2 and abs(v) <= D2: arr[j][i] = 1
+    def clear_of_doors(self, x, y, w, d, a):
+        c, t = cos(a), sin(a); W2 = w / 2; D2 = d / 2
+        R = max(W2, D2) * 1.5; i0, j0 = self.ij(x - R, y - R); i1, j1 = self.ij(x + R, y + R)
+        for j in range(max(0, j0), min(self.Hh, j1 + 1)):
+            for i in range(max(0, i0), min(self.W, i1 + 1)):
+                if not self.door[j][i]: continue
+                px, py = self.xy(i, j); dx, dy = px - x, py - y
+                if abs(c * dx + t * dy) <= W2 and abs(-t * dx + c * dy) <= D2: return False
+        return True
+    def mark_reach(self, x, y, w, d, a, walls, arrs):
+        """Mark the part of a w x d rectangle reachable from its centre line without crossing a wall."""
+        c, t = cos(a), sin(a); W2 = w / 2; D2 = d / 2
+        def inside(i, j):
+            px, py = self.xy(i, j); dx, dy = px - x, py - y
+            return abs(c * dx + t * dy) <= W2 and abs(-t * dx + c * dy) <= D2
+        seeds = []
+        for k in range(-int(W2 / self.c), int(W2 / self.c) + 1):
+            for side in (-1, 1):
+                px = x + c * k * self.c - t * side * .2; py = y + t * k * self.c + c * side * .2
+                i, j = self.ij(px, py)
+                if self.ok(i, j) and not walls[j][i] and inside(i, j): seeds.append((i, j))
+        seen = set(seeds)
+        while seeds:
+            i, j = seeds.pop()
+            for arr in arrs: arr[j][i] = 1
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (i + di, j + dj)
+                if n not in seen and self.ok(*n) and not walls[n[1]][n[0]] and inside(*n): seen.add(n); seeds.append(n)
     def free_rect(self, x, y, w, d, a, region=None, pad=.0):
         c, t = cos(a), sin(a); W2 = w / 2 + pad; D2 = d / 2 + pad
         R = max(W2, D2) * 1.5; i0, j0 = self.ij(x - R, y - R); i1, j1 = self.ij(x + R, y + R)
@@ -483,6 +515,23 @@ def analyse(P, G):
             u = Vector((B[0] - A[0], B[1] - A[1])); L = u.length; u.normalize(); n = Vector((-u.y, u.x))
             m = Vector(((A[0] + B[0]) / 2, (A[1] + B[1]) / 2))
             G.mark_rect(m.x, m.y, L + .3, 2.3, atan2(u.y, u.x), G.reserve)
+            if DZ: G.mark_reach(m.x, m.y, L + .3, 2.4 * DZ, atan2(u.y, u.x), wallmask, (G.door, G.reserve))
+    # doorless openings: from each free wall end, the next wall 0.5-2.2 m along its line is the other side of a passage
+    segs = [(Vector((A[0], A[1])), Vector((B[0], B[1]))) for A, B, *_ in SEGMENTS]
+    def dseg(p, a, b):
+        ab = b - a; L2 = ab.length_squared
+        t = 0 if L2 < 1e-9 else max(0, min(1, (p - a).dot(ab) / L2)); return (a + ab * t - p).length
+    for idx, (a, b) in enumerate(segs):
+        for E, O in ((a, b), (b, a)):
+            if (E - O).length < .05 or any(dseg(E, *q) < .06 for k, q in enumerate(segs) if k != idx): continue
+            u = (E - O).normalized()
+            for step in range(10, 45):
+                q_ = E + u * step * .05
+                if any(dseg(q_, *q) < .07 for k, q in enumerate(segs) if k != idx):
+                    if not any((E - o[1]).length < .1 and (q_ - o[0]).length < .15 for o in OPENINGS):
+                        OPENINGS.append((E.copy(), q_.copy())); m = (E + q_) / 2
+                        if DZ: G.mark_reach(m.x, m.y, (q_ - E).length, 2.0 * DZ, atan2(u.y, u.x), wallmask, (G.door, G.reserve))
+                    break
     # circulation route
     route = [P.xy(*p) for p in d.get('route', [])]
     for a, b in zip(route, route[1:]): G.mark_line(a, b, G.reserve, .5)
@@ -519,6 +568,8 @@ def desk_group(P, G, sc, it, region, rnd):
         t = (s + .5) / keep - .5
         cx = X + (t * length if horiz else 0); cy = Y + (0 if horiz else -t * length)
         seg = length / keep
+        chair0 = Vector((cx, cy)) + f * (depth / 2 + .32)
+        if not (G.clear_of_doors(cx, cy, seg - .06, max(depth, .75), a) and G.clear_of_doors(chair0.x, chair0.y, .6, .6, 0)): continue
         if single:
             dsz = size_of('exec_desk')
             sx = min(1.2, max(.75, (seg - .05) / dsz.x)); sy = min(1.1, max(.7, depth / dsz.y))
@@ -534,7 +585,7 @@ def desk_group(P, G, sc, it, region, rnd):
         if rnd.random() < .6 or single:
             place('monitor', back.x, back.y, a, z=top, cat='Decor')
         else:
-            p = Vector((cx, cy)) + f * .05; place('laptop', p.x, p.y, a + pi + rnd.uniform(-.2, .2), z=top, cat='Decor')
+            p = Vector((cx, cy)) + f * .05; place('laptop', p.x, p.y, a + rnd.uniform(-.15, .15), z=top, cat='Decor')
         side = Vector((-f.y, f.x)) * (seg / 2 - .18)
         p = Vector((cx, cy)) + side - f * .1
         roll = rnd.random()
@@ -568,7 +619,8 @@ def cab_extras(P, G, sc, region, X, Y, a, depth, rnd):
     c = Vector((X, Y)) + f * (depth / 2 + .95)
     if G.free_rect(c.x, c.y, 1.7, .46, a, region['id']):
         place('credenza', c.x, c.y, a + pi, .9, 1.); G.mark_rect(c.x, c.y, 1.7, .5, a, G.block)
-        place('vase', c.x - .5, c.y, 0, z=.72, cat='Decor'); books_stack(c.x + .3, c.y, .72, rnd, sc)
+        run = Vector((cos(a), sin(a))); v_ = c - run * .5; b_ = c + run * .3
+        place('vase', v_.x, v_.y, 0, z=.72, cat='Decor'); books_stack(b_.x, b_.y, .72, rnd, sc)
     rr = Vector((X, Y)) - f * .4
     rug(rr.x, rr.y, 2.4, 1.8, a)
     corner_plant(G, region, rnd, sc)
@@ -577,7 +629,7 @@ def corner_plant(G, region, rnd, sc):
     best = None
     for (i, j) in region['cells'][::7]:
         x, y = G.xy(i, j)
-        if not G.free_rect(x, y, .55, .55, 0, region['id'], .05): continue
+        if not G.free_rect(x, y, .55, .55, 0, region['id'], .05) or not G.clear_of_doors(x, y, .9, .9, 0): continue
         # prefer spots hugging two walls (corners)
         walls = sum(1 for di, dj in ((5, 0), (-5, 0), (0, 5), (0, -5)) if G.ok(i + di, j + dj) and G.block[j + dj][i + di])
         if best is None or walls > best[0]: best = (walls, x, y)
@@ -589,6 +641,18 @@ def meeting(P, G, sc, it, region, rnd):
     X, Y = P.xy(x + w / 2, y + h / 2); W, D = w / P.s, h / P.s
     long_x = W >= D; L = max(W, D); S = min(W, D)
     a = 0 if long_x else pi / 2
+    ax_ = Vector((1, 0)) if long_x else Vector((0, 1))
+    for cut in (0, .3, .6, .9, 1.2):
+        ok = None
+        for sh in ((0,) if cut == 0 else (cut / 2, -cut / 2)):
+            c = Vector((X, Y)) + ax_ * sh
+            if G.clear_of_doors(c.x, c.y, (L - cut + .2) if long_x else (S + 1.4), (S + 1.4) if long_x else (L - cut + .2), 0): ok = c; break
+        if ok is not None:
+            X, Y = ok.x, ok.y; L -= cut
+            if long_x: W = L
+            else: D = L
+            break
+    n = max(1, min(n, int(L / .75)))
     tsz = size_of('meeting_table')
     place('meeting_table', X, Y, a, L / tsz.x, max(.9, S / tsz.y))
     G.mark_rect(X, Y, W, D, 0, G.block, .1)
@@ -598,7 +662,7 @@ def meeting(P, G, sc, it, region, rnd):
             off = Vector((t * L, side * (S / 2 + .34))) if long_x else Vector((side * (S / 2 + .34), -t * L))
             ca = (0 if side > 0 else pi) if long_x else (-pi / 2 if side < 0 else pi / 2)
             if long_x: ca = pi if side < 0 else 0
-            place('meeting_chair', X + off.x, Y + off.y, ca + rnd.uniform(-.12, .12))
+            if G.clear_of_doors(X + off.x, Y + off.y, .6, .6, 0): place('meeting_chair', X + off.x, Y + off.y, ca + rnd.uniform(-.12, .12))
     rug(X, Y, W + 1.5, D + 1.4) if long_x else rug(X, Y, W + 1.4, D + 1.5)
     LIGHTS_PENDANT.append((sc['pendant'] if sc['pendant'] != 'pendant_globe' else 'pendant_linear', X, Y, 0 if long_x else pi / 2, 1.0))
     if sc['pendant'] == 'pendant_dome':
@@ -641,12 +705,17 @@ def sofa_item(P, G, sc, it, region, rnd):
     to_c = Vector((region['cx'] - X, region['cy'] - Y))
     face = Vector((0, 1 if to_c.y > 0 else -1)) if along_x else Vector((1 if to_c.x > 0 else -1, 0))
     big = max(W, D) > 1.9 and region['area'] > 14
-    lounge(P, G, sc, X, Y, along_x, face, region, rnd, big)
+    run = Vector((1, 0)) if along_x else Vector((0, 1)); a = atan2(face.x, -face.y)
+    for k in (0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6):
+        p = Vector((X, Y)) + run * k; ct = p + face * 1.05
+        if G.clear_of_doors(p.x, p.y, 2.3, 1.0, a) and G.clear_of_doors(ct.x, ct.y, 1.0, 1.0, 0):
+            lounge(P, G, sc, p.x, p.y, along_x, face, region, rnd, big); return
 
 def shelf_item(P, G, sc, it, region, rnd):
     k, x, y, w, h = it[:5]
     X, Y = P.xy(x + w / 2, y + h / 2); W, D = w / P.s, h / P.s
     along_x = W >= D; L = max(W, D)
+    if not G.clear_of_doors(X, Y, W, D, 0): return
     # back against the nearer wall
     probe = [(0, .5), (0, -.5)] if along_x else [(.5, 0), (-.5, 0)]
     best = min(probe, key=lambda o: min(abs(px - (X + o[0])) + abs(py - (Y + o[1])) for (A, B, t, r) in SOLIDS for px, py in [((A.x + B.x) / 2, (A.y + B.y) / 2)]) if SOLIDS else 0)
@@ -659,7 +728,8 @@ def shelf_item(P, G, sc, it, region, rnd):
         for s in range(n):
             t = (s + .5) / n - .5; cx = X + (t * L if along_x else 0); cy = Y + (0 if along_x else t * L)
             place('credenza', cx, cy, a, (seg - .05) / 1.8, 1.)
-            place('table_lamp' if s % 2 == 0 else 'vase', cx - .45, cy, 0, .85, .85, .85, z=.72, cat='Decor'); books_stack(cx + .35, cy, .72, rnd, sc)
+            run = Vector((cos(a), sin(a))); l_ = Vector((cx, cy)) - run * .45; b_ = Vector((cx, cy)) + run * .35
+            place('table_lamp' if s % 2 == 0 else 'vase', l_.x, l_.y, 0, .85, .85, .85, z=.72, cat='Decor'); books_stack(b_.x, b_.y, .72, rnd, sc)
     else:
         n = max(1, round(L / 1.2)); seg = L / n
         for s in range(n):
@@ -670,7 +740,7 @@ def shelf_item(P, G, sc, it, region, rnd):
 def fill_shelves(cx, cy, a, width, rnd, sc):
     f = facing(a); side = Vector((-f.y, f.x))
     for level in range(5):
-        z = .075 + level * .39; u = -width / 2 + .03
+        z = .0625 + level * .39; u = -width / 2 + .03
         while u < width / 2 - .05:
             if rnd.random() < .14:
                 obj = rnd.choice(['vase', 'bowl', 'sculpture', 'pot_small'])
@@ -698,14 +768,53 @@ def pantry(P, G, sc, it, region, rnd):
     G.mark_rect(X, Y, W + .1, D + .1, 0, G.block)
 
 def wc(P, G, sc, it, region, rnd):
-    k, x, y, w, h = it[:5]
-    X, Y = P.xy(x + w / 2, y + h / 2); W, D = w / P.s, h / P.s
-    box('Slab', 'Tile', X, Y, .004, W, D, .008)
-    # toilet against the far wall, vanity beside
-    place('wc', X - W * .2, Y + D / 2 - .45, pi)
-    place('vanity', X + W * .25, Y + D / 2 - .3, pi)
-    G.mark_rect(X, Y, W, D, 0, G.block)
-
+    """WC on the wall facing the door, vanity beside it or on a side wall; both face into the room."""
+    pts = [G.xy(i, j) for i, j in region['cells']]
+    x0 = min(p[0] for p in pts) - .02; x1 = max(p[0] for p in pts) + .02
+    y0 = min(p[1] for p in pts) - .02; y1 = max(p[1] for p in pts) + .02
+    box('Slab', 'Tile', (x0 + x1) / 2, (y0 + y1) / 2, .004, x1 - x0 + .1, y1 - y0 + .1, .008)
+    # the door serving this room: nearest leaf centre to the room's outline
+    def edge_gap(cx, cy): return max(x0 - cx, cx - x1, y0 - cy, cy - y1, 0)
+    cand = [(edge_gap(d['centre'][0], -d['centre'][2]), d['centre'][0], -d['centre'][2]) for d in DOORS]
+    cand = [c for c in cand if c[0] < .4]
+    dx, dy = (min(cand)[1:] if cand else (region['cx'], y0 - 1))
+    sides = {'x0': abs(dx - x0), 'x1': abs(dx - x1), 'y0': abs(dy - y0), 'y1': abs(dy - y1)}
+    door = min(sides, key=sides.get)
+    far = {'x0': 'x1', 'x1': 'x0', 'y0': 'y1', 'y1': 'y0'}[door]
+    # frame: n points into the room from the far wall, e runs along it
+    if far[0] == 'x':
+        wall = x0 if far == 'x0' else x1; n = Vector((1 if far == 'x0' else -1, 0)); e = Vector((0, 1)); lo, hi, dl = y0, y1, dy
+    else:
+        wall = y0 if far == 'y0' else y1; n = Vector((0, 1 if far == 'y0' else -1)); e = Vector((1, 0)); lo, hi, dl = x0, x1, dx
+    depth = (x1 - x0) if far[0] == 'x' else (y1 - y0)
+    L = hi - lo; ang = atan2(n.x, -n.y)  # facing(ang) == n
+    # washroom doors open outward, so the leaf never sweeps the fixtures
+    ov = {'x0': (-1, 0), 'x1': (1, 0), 'y0': (0, -1), 'y1': (0, 1)}[door]
+    for d in DOORS:
+        if edge_gap(d['centre'][0], -d['centre'][2]) < .4: d['out'] = [ov[0], 0, -ov[1]]
+    base = Vector((wall, 0)) if far[0] == 'x' else Vector((0, wall))
+    def on_far(t, back):  # t along the wall, back = model's local +y extent
+        p = base + n * (back + .02)
+        return Vector((p.x, t)) if far[0] == 'x' else Vector((t, p.y))
+    wsz = size_of('wc'); _, wlo, whi = proto('wc'); _, vlo, vhi = proto('vanity')
+    door_low = dl < (lo + hi) / 2           # door sits towards the low end of the far wall's run
+    tw = lo + .42 if not door_low else hi - .42   # WC tucked away from the door line
+    p = on_far(tw, whi.y); place('wc', p.x, p.y, ang)
+    G.mark_rect(p.x, p.y, .6, .8, ang, G.block)
+    vw = vhi.x - vlo.x
+    if L >= .84 + vw + .25:
+        tv = hi - .2 - vw / 2 if not door_low else lo + .2 + vw / 2
+        p = on_far(tv, vhi.y); place('vanity', p.x, p.y, ang)
+    else:
+        # side wall on the WC's opposite side, between the door swing and the WC
+        s_low = door_low  # WC sits at the high end when the door is low, so the vanity takes the low side wall
+        side_t = lo if s_low else hi; m = e if s_low else -e
+        along = min(depth - 1.05, .55 + vw / 2 + .1)
+        if along > vw / 2 + .05:
+            c = base + n * along
+            c = Vector((c.x, side_t)) if far[0] == 'x' else Vector((side_t, c.y))
+            p = c + m * (vhi.y + .02); va = atan2(m.x, -m.y)
+            place('vanity', p.x, p.y, va, .85 if depth < 2 else 1.)
 def vignettes(P, G, sc, regions, rnd):
     """Fill free open space with designer vignettes, keeping circulation clear."""
     budget = {'Atelier': ['lounge', 'reading', 'reading'], 'Club': ['lounge', 'library', 'reading', 'reading'], 'Commons': ['lounge', 'commons', 'reading', 'lounge']}[sc['label']]
@@ -755,12 +864,12 @@ def vignettes(P, G, sc, regions, rnd):
                     place('task_chair', c.x, c.y, da + pi + rnd.uniform(-.2, .2), remap={'Fabric': 'Task'})
                     m = Vector((px, py)) - f * .15
                     if rnd.random() < .7: place('monitor', m.x, m.y, da, z=.75, cat='Decor')
-                    else: place('laptop', m.x + f.x * .2, m.y + f.y * .2, da + pi, z=.75, cat='Decor')
+                    else: place('laptop', m.x + f.x * .2, m.y + f.y * .2, da + rnd.uniform(-.15, .15), z=.75, cat='Decor')
                     if rnd.random() < .35: books_stack(px - f.y * .5, py + f.x * .5, .75, rnd, sc)
             if sc['label'] == 'Commons': LIGHTS_PENDANT.append(('pendant_linear', x, y, ta + pi / 2 if ta == 0 else 0, 1.0))
             G.mark_rect(x, y, *(size if a == 0 else size[::-1]), 0, G.block)
         elif want == 'library':
-            place('bookcase', x, y, 0 if a == 0 else pi / 2, 2.0 if a == 0 else 1., 1.); fill_shelves(x, y, 0 if a == 0 else pi / 2, 2.3, rnd, sc)
+            place('bookcase', x, y, 0 if a == 0 else pi / 2, 2.0, 1.); fill_shelves(x, y, 0 if a == 0 else pi / 2, 2.3, rnd, sc)
             G.mark_rect(x, y, *(size if a == 0 else size[::-1]), 0, G.block)
         elif want == 'commons':
             ta = 0 if a == 0 else pi / 2
@@ -944,7 +1053,7 @@ def skyline(centre, radius=60):
 def build(office, scheme):
     t0 = time.time()
     s = reset(); sc = SCHEMES[scheme]
-    for L in (DOORS, WINDOWS, SOLIDS, SEGMENTS, LIGHTS, LIGHTS_PENDANT, LAMPS): L.clear()
+    for L in (DOORS, OPENINGS, WINDOWS, SOLIDS, SEGMENTS, LIGHTS, LIGHTS_PENDANT, LAMPS): L.clear()
     PROTO.clear(); COUNT.clear(); COLL.clear(); BATCH.clear()
     materials(sc)
     d = load_spec(office); P = Plan(d)
@@ -964,7 +1073,8 @@ def build(office, scheme):
             elif k == 'pantry': pantry(P, G, sc, it, r, rnd)
             elif k == 'wc': wc(P, G, sc, it, r, rnd)
             elif k == 'plant':
-                X, Y = P.xy(it[1] + it[3] / 2, it[2] + it[4] / 2); plant(X, Y, rnd.choice(sc['plants'])); G.mark_rect(X, Y, .6, .6, 0, G.block)
+                X, Y = P.xy(it[1] + it[3] / 2, it[2] + it[4] / 2)
+                if G.clear_of_doors(X, Y, .6, .6, 0): plant(X, Y, rnd.choice(sc['plants'])); G.mark_rect(X, Y, .6, .6, 0, G.block)
             elif k == 'column':
                 X, Y = P.xy(it[1] + it[3] / 2, it[2] + it[4] / 2); box('Core', 'Plaster', X, Y, H / 2, it[3] / P.s, it[4] / P.s, H)
     # non-office rooms (full floor): core furniture from the brochure items
@@ -1080,8 +1190,82 @@ def render(office, scheme, sc, P, quality='quick', shots=('hero',)):
         print('render', shot, res[shot], 's', flush=True)
     return res
 
+def audit_doors(office, scheme):
+    """List furnishing that stands in a door's swing or its 0.9 m approach on either side."""
+    import numpy as np
+    bpy.context.view_layer.update()  # objects made through bpy.data carry no world matrix until the scene updates
+    hits = []
+    pieces = [o for c in ('Furniture', 'Decor') if c in COLL for o in COLL[c].objects if o.type == 'MESH' and 'Rug' not in o.name]
+    pts = {}
+    for o in pieces:
+        me = o.data; v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3)
+        M = np.array(o.matrix_world); w = v @ M[:3, :3].T + M[:3, 3]
+        pts[o.name] = w[(w[:, 2] > .05) & (w[:, 2] < .9)]
+    walls = np.array([[A[0], A[1], B[0], B[1]] for A, B, typ, door, win, key in SEGMENTS if not door])
+    def seen_from(c, q):  # True where the straight line c->q crosses no wall
+        if not len(q) or not len(walls): return np.ones(len(q), bool)
+        p1 = np.asarray(c)[None, None, :]; p2 = q[:, None, :]; a = walls[None, :, :2]; b = walls[None, :, 2:]
+        def cr(o, u, v): return (u[..., 0] - o[..., 0]) * (v[..., 1] - o[..., 1]) - (u[..., 1] - o[..., 1]) * (v[..., 0] - o[..., 0])
+        d1 = cr(a, b, p1); d2 = cr(a, b, p2); d3 = cr(p1, p2, a); d4 = cr(p1, p2, b)
+        hit = (d1 * d2 < -1e-9) & (d3 * d4 < -1e-9)
+        return ~hit.any(axis=1)
+    for d in DOORS:
+        h = np.array([d['hinge'][0], -d['hinge'][2]]); ax = np.array([d['axis'][0], -d['axis'][2]]); nr = np.array([d['normal'][0], -d['normal'][2]])
+        for name, w in pts.items():
+            if not len(w): continue
+            r = w[:, :2] - h; u = r @ ax; n = r @ nr
+            band = (u > .03) & (u < d['width'] - .03)
+            if 'out' in d:  # outward-opening: the sweep outside, and only the leaf line inside
+                sg = 1 if np.array([d['out'][0], -d['out'][2]]) @ nr > 0 else -1
+                m = band & (n * sg > -.15) & (n * sg < 1.2)
+            else:
+                m = band & (np.abs(n) < 1.2)
+            sel = w[m, :2]
+            for sgn in (1, -1):
+                side = sel[((sel - h) @ nr) * sgn > 0]
+                k = int(seen_from(h + ax * d['width'] / 2 + nr * sgn * .15, side).sum())
+                if k > 2: hits.append((d['name'], name, k))
+    for k, (A, B) in enumerate(OPENINGS):
+        h = np.array([A.x, A.y]); ax = np.array([(B - A).x, (B - A).y]); L = np.linalg.norm(ax); ax = ax / L; nr = np.array([-ax[1], ax[0]])
+        for name, w in pts.items():
+            if not len(w): continue
+            r = w[:, :2] - h; u = r @ ax; n = r @ nr
+            sel = w[(u > .05) & (u < L - .05) & (np.abs(n) < 1.0), :2]
+            for sgn in (1, -1):
+                side = sel[((sel - h) @ nr) * sgn > 0]
+                c = int(seen_from(h + ax * L / 2 + nr * sgn * .15, side).sum())
+                if c > 2: hits.append((f'Opening {k + 1}', name, c))
+    chairs = [o.matrix_world.translation.xy for o in COLL['Furniture'].objects if 'task_chair' in o.name]
+    bad = 0; lap = [o for o in COLL['Decor'].objects if '.laptop' in o.name or ' laptop.' in o.name]
+    for o in lap:
+        p = o.matrix_world.translation.xy; c = min(chairs, key=lambda q: (q - p).length)
+        front = (o.matrix_world.to_3x3() @ Vector((0, -1, 0))).xy
+        if front.dot(c - p) <= 0: bad += 1
+    print('SEATS', sum(1 for o in COLL['Furniture'].objects if 'task_chair' in o.name or 'meeting_chair' in o.name), flush=True)
+    print('LAPTOPS', len(lap), 'facing away', bad, flush=True)
+    hosts = [o for o in COLL['Furniture'].objects if o.type == 'MESH' and any(k in o.name for k in ('bookcase', 'credenza', 'desk', 'table', 'exec'))]
+    boxes = []
+    for o in hosts:
+        M = o.matrix_world.inverted(); bb = [Vector(c) for c in o.bound_box]
+        boxes.append((M, Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb))) - Vector((.03, .03, .03)), Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb))) + Vector((.03, .03, .35))))
+    loose = 0; total = 0
+    for o in COLL['Decor'].objects:
+        if ' Book' not in o.name: continue
+        for v in list(o.data.vertices)[::8]:
+            total += 1; w = o.matrix_world @ v.co
+            if not any(all(lo[i] <= (M @ w)[i] <= hi[i] for i in range(3)) for M, lo, hi in boxes):
+                loose += 1; near = min(hosts, key=lambda h: (h.matrix_world.translation - w).length); print('  loose book', tuple(round(c, 2) for c in w), near.name, flush=True)
+    print('BOOKS', total, 'samples', loose, 'off any surface', flush=True)
+    print('AUDIT', office, scheme, len(DOORS), 'doors', len(OPENINGS), 'openings', len(hits), 'blockers', flush=True)
+    for h_ in hits: print('  ', *h_, flush=True)
+    return hits
+
 if __name__ == '__main__':
     args = sys.argv[1:]
+    if args and args[0] == 'audit':
+        for office in args[1].split(','):
+            for scheme in args[2].split(','):
+                build(office, scheme); audit_doors(office, scheme)
     if args and args[0] == 'build':
         office, scheme = args[1], args[2]
         P, G, regions, sc = build(office, scheme)

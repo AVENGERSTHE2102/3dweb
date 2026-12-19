@@ -14,13 +14,13 @@ prepare()
 let engine,p=0,intersect=true,starting=false
 const stage=$('#live')
 const blinds=document.createElement('div')
-blinds.className='blinds';blinds.innerHTML='<i></i>'.repeat(7);stage.after(blinds)
+blinds.className='blinds';stage.after(blinds)
 function update(){
  const active=intersect&&!document.hidden
  const shutter=Math.max(0,1-Math.abs(p-.185)/.08)
  stage.inert=p<.185;stage.style.visibility=p>=.185?'visible':'hidden'
  document.querySelectorAll('.callout').forEach((c,i)=>{c.inert=!(i?p>.70&&p<.96:p>.31&&p<.56)})
- blinds.style.setProperty('--extent',Math.min(1,shutter*1.55))
+ blinds.style.setProperty('--extent',Math.min(1,shutter*1.15))
  if(p>.13&&!stage.querySelector('img').src)stage.querySelector('img').src=stage.querySelector('img').dataset.src
  if(active&&!starting&&!navigator.connection?.effectiveType?.includes('2g')&&!navigator.connection?.saveData&&(navigator.deviceMemory||8)>2){
  starting=true
@@ -36,7 +36,7 @@ tl.to('.meter b',{scaleX:1,duration:1},0).to('.title',{opacity:0,y:-64,duration:
 
 .to('#live img',{scale:1.2,xPercent:-5,duration:.8},.2)
 const captions=document.querySelectorAll('.callout')
-for(let i=0;i<2;i++){const at=.28+i*.39;tl.fromTo(captions[i],{opacity:0,y:25},{opacity:1,y:0,duration:.09},at).to(captions[i],{opacity:0,y:-20,duration:.08},at+.245)}
-gsap.fromTo('.grid figure div',{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0% 0 0)',stagger:.12,scrollTrigger:{trigger:'.grid',start:'top 75%',end:'top 20%',scrub:true}})
+for(let i=0;i<2;i++){const at=.30+i*.39;tl.fromTo(captions[i],{opacity:0,y:14},{opacity:1,y:0,duration:.04},at).to(captions[i],{opacity:0,y:-10,duration:.04},at+.245)}
+gsap.fromTo('.grid figure div',{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0% 0 0)',duration:.9,ease:'power3.out',stagger:.1,scrollTrigger:{trigger:'.grid',start:'top 82%',once:true}})
 gsap.to('.grid img',{yPercent:-12,scrollTrigger:{trigger:'.grid',start:'top bottom',end:'bottom top',scrub:true}})
 }

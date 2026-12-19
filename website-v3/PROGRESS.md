@@ -22,3 +22,9 @@ tools/smoke.cjs against an isolated local server with LEAD_VOLUME=.tmp only. Syn
 - Touch: 44 px targets for the header CTA, footer links, FAQ summaries and form fields; 16 px inputs (no iOS zoom); 22 px consent checkbox.
 - Walkthrough bar: phone pins Exit and Book a viewing top right; tablet (741–1180 px) wraps the title to its own row.
 - Audit (iPhone 13, iPad Mini portrait/landscape; 15 routes): 0 horizontal overflow. Remaining sub-44 px items are Act I links and 9–11 px Act I labels, left as final.
+
+## Layout and transition fixes (Dec 2026)
+- Doors keep 1.2 m clear on each side and doorless openings 1.0 m; the zone stops at walls and glass. Desks (per seat), chairs, sofas, meeting tables, shelves and plants all respect it. `designer.py audit <offices> <schemes>` checks doors, openings, laptops and books: 0 blockers, 82/82 laptops facing their chairs, 0 loose books, 288 seats across the 15 designs.
+- Washrooms: WC on the wall facing the door and facing into the room, vanity beside it or on a side wall; washroom doors open outward (meta `out`, honoured by walk.js).
+- Laptops face their chairs; credenza decor follows the piece's direction; library shelves are full width and books sit on the shelf.
+- Landing page: hero to live view is a single dip to dark (no slats); Act I captions fade in 4% of the scroll instead of 9% and carry a soft shadow; the architecture grid reveals once instead of scrubbing half-cut images.

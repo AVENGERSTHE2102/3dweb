@@ -44,9 +44,9 @@ body:has(#directory[open]){overflow:hidden}
 #live{clip-path:none;visibility:hidden}
 #live.ready{touch-action:pan-y}
 #arrival:after,.callout{pointer-events:none}
-.blinds{position:absolute;inset:0;display:flex;pointer-events:none;z-index:3}
-.blinds i{flex:1;background:linear-gradient(90deg,#101921,#253a49);transform:scaleX(calc(var(--extent,0)*1.02));transform-origin:center}
-.blinds i:nth-child(odd){background:linear-gradient(90deg,#253a49,#101921)}
+/* Hero to live view: one clean dip to dark instead of sliding slats */
+.blinds{position:absolute;inset:0;pointer-events:none;z-index:3;background:#0f1820;opacity:var(--extent,0)}
+.callout h2,.callout p{text-shadow:0 1px 18px #0a1220b3,0 0 2px #0a122080}
 .approach{height:235svh}
 .streetLive{position:absolute;inset:0}
 .streetLive canvas{display:block;width:100%;height:100%}
