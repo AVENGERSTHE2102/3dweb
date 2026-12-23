@@ -219,10 +219,8 @@ export async function enter(id,options={}){
   const start=resume?.x!==undefined?resume:places[0]||{x:centre.x,z:centre.z,yaw:0}
   const spot=grid.nearest(start.x,start.z)
   me={x:spot.x,z:spot.z,yaw:start.yaw||0,pitch:resume?.pitch??-.04,vx:0,vz:0,stride:0,bob:0}
-  const body=avatar(tier!=='low')
-  scene.add(body.legs,cam);cam.add(body.arms)
-  cleanup.push(()=>body.dispose())
-  let showBody=true,nudged=0
+  scene.add(cam)
+  let nudged=0
   let route=null,dirty=true,locked=false,lastMove=0
   const keys=new Set(),stick={x:0,y:0}
   ui.places(places,i=>go(places[i]))
@@ -240,7 +238,6 @@ export async function enter(id,options={}){
    const set=[d,d.mate].filter(Boolean)
    if(!open&&set.some(x=>{const i=grid.cell(me.x,me.z);return i>=0&&grid.doorAt[i]===x.k})){ui.toast('Step out of the doorway first');return}
    for(const x of set){if(open&&x.angle<.02)x.sign=swing(x);x.goal=open?1:0}
-   if(open)body.reach()
    dirty=true
   }
   let doorTargets=null
@@ -284,7 +281,6 @@ export async function enter(id,options={}){
    if(/^Digit[1-9]$/.test(k)&&places[+k.slice(5)-1]){go(places[+k.slice(5)-1]);return}
    if(k==='KeyL'){setMood(mood,!lightsOn);return}
    if(k==='KeyF'||k==='KeyO'){const r=canvas.getBoundingClientRect(),door=doorHit(r.left+r.width/2,r.top+r.height/2)||nearDoor();if(door)toggle(door);else ui.toast('No door within reach');return}
-   if(k==='KeyH'){showBody=!showBody;body.arms.visible=body.legs.visible=showBody;dirty=true;return}
    if(k==='KeyN'){const order=Object.keys(MOODS);setMood(order[(order.indexOf(mood)+1)%order.length]);return}
    if(/^(KeyW|KeyA|KeyS|KeyD|KeyQ|KeyE|Arrow\w+|ShiftLeft|ShiftRight)$/.test(k)){e.preventDefault();keys.add(k);route=null;ui.hint(false)}
   })
@@ -373,7 +369,6 @@ export async function enter(id,options={}){
    cam.position.set(me.x,EYE+me.bob,me.z)
    cam.rotation.set(me.pitch,me.yaw,0)
    const speed=Math.hypot(me.vx,me.vz)
-   body.update(me,speed,dt,me.pitch)
    if(speed>.05&&tier!=='low'&&frames%2===0)renderer.shadowMap.needsUpdate=true
    const fov=(cam.aspect<1?72:62)+(cam.userData.fov||0)
    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -594,61 +589,6 @@ function hinges(leaves,meta,grid){
 }
 function avgY(list){let s=0,n=0;const v=new T.Vector3();for(const o of list){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);s+=v.y;n++}}return n?s/n:2.75}
 
-// First-person body: legs and a shadow-only torso in the world, arms attached to the camera
-function avatar(shadows){
- const mat=(color,rough=.8)=>new T.MeshStandardMaterial({color,roughness:rough})
- const sleeve=mat('#2f3a46',.9),skin=mat('#c39274',.55),trouser=mat('#34363a',.85),shoe=mat('#1b1a19',.45),sole=mat('#d9d4cb',.7)
- const ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})
- const all=[sleeve,skin,trouser,shoe,sole,ghost],geos=[]
- const g=x=>{geos.push(x);return x}
- const mesh=(geo,m,cast=true)=>{const o=new T.Mesh(g(geo),m);o.castShadow=cast&&shadows;o.receiveShadow=true;return o}
- // Legs
- const legs=new T.Group(),hipY=.9,parts=[]
- for(const side of [-1,1]){
-  const hip=new T.Group();hip.position.set(side*.1,hipY,.01)
-  const thigh=mesh(new T.CapsuleGeometry(.068,.34,4,10),trouser);thigh.position.y=-.21;hip.add(thigh)
-  const knee=new T.Group();knee.position.y=-.43;hip.add(knee)
-  const shin=mesh(new T.CapsuleGeometry(.055,.34,4,10),trouser);shin.position.y=-.2;knee.add(shin)
-  const foot=new T.Group();foot.position.y=-.43;knee.add(foot)
-  const boot=mesh(new T.BoxGeometry(.1,.075,.27),shoe);boot.position.set(0,0,-.09);foot.add(boot)
-  const sl=mesh(new T.BoxGeometry(.104,.02,.275),sole,false);sl.position.set(0,-.045,-.09);foot.add(sl)
-  legs.add(hip);parts.push({hip,knee,foot,side})
- }
- // Torso and head only cast shadows, so the camera never sees inside them
- const torso=mesh(new T.CapsuleGeometry(.17,.42,4,12),ghost);torso.scale.set(1,1,.62);torso.position.set(0,1.18,.1);legs.add(torso)
- const head=mesh(new T.SphereGeometry(.11,12,10),ghost);head.position.set(0,1.58,.06);legs.add(head)
- // Arms in camera space: sleeves and hands at the lower edge of the view
- const arms=new T.Group(),hands=[]
- for(const side of [-1,1]){
-  const arm=new T.Group();arm.position.set(side*.25,-.33,-.2);arm.scale.setScalar(.62)
-  const fore=mesh(new T.CapsuleGeometry(.05,.3,4,10),sleeve,false);fore.rotation.x=-1.15;fore.rotation.z=side*.22;fore.position.set(-side*.03,.06,-.14);arm.add(fore)
-  const cuff=mesh(new T.CylinderGeometry(.052,.054,.04,12),sleeve,false);cuff.rotation.x=-1.15;cuff.position.set(-side*.065,.15,-.3);arm.add(cuff)
-  const hand=mesh(new T.BoxGeometry(.085,.035,.11),skin,false);hand.position.set(-side*.075,.165,-.37);hand.rotation.set(-.35,side*.15,side*.25);arm.add(hand)
-  const thumb=mesh(new T.CapsuleGeometry(.014,.045,3,6),skin,false);thumb.position.set(-side*.115,.17,-.35);thumb.rotation.set(-1.2,0,side*.6);arm.add(thumb)
-  arms.add(arm);hands.push(arm)
- }
- for(const o of [arms])o.traverse(m=>{if(m.isMesh)m.renderOrder=5})
- let reach=0
- return {legs,arms,
-  reach(){reach=1},
-  update(me,v,dt,pitch){
-   legs.position.set(me.x,0,me.z);legs.rotation.y=me.yaw
-   const amp=Math.min(1,v/1.45),ph=me.stride*.5
-   for(const p of parts){const s=Math.sin(ph+(p.side>0?Math.PI:0))
-    p.hip.rotation.x=s*.42*amp
-    p.knee.rotation.x=Math.max(0,Math.cos(ph+(p.side>0?Math.PI:0)))*.7*amp
-    p.foot.rotation.x=-p.hip.rotation.x*.5-p.knee.rotation.x*.4}
-   // Keep the arms low when looking down at the feet, sway with the stride
-   const down=Math.max(0,-pitch-.35)
-   reach=Math.max(0,reach-dt*2.2)
-   const r=Math.sin(Math.min(1,reach)*Math.PI)
-   hands.forEach((a,i)=>{const side=i?1:-1,sw=Math.sin(ph+(i?0:Math.PI))*.018*amp
-    a.position.set(side*(.2-(i?r*.06:0)),-.255-down*.2+Math.abs(Math.cos(ph))*.006*amp+(i?r*.1:0),-.12+sw-(i?r*.12:0))
-    a.rotation.x=(i?r*.5:0)-.12})
-  },
-  dispose(){geos.forEach(x=>x.dispose());all.forEach(m=>m.dispose())}}
-}
-
 // Area-weighted clusters of emissive geometry, merged to a light budget
 function fixtures(list,grid,budget){
  const bins=new Map(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),size=1.6
@@ -760,7 +700,7 @@ function overlay(title,touch,design){
  root.className='walk'+(touch?' touch':'');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Walkthrough · '+title)
  root.innerHTML=`<div class="walkTop"><div class="walkTitle"><small>Walkthrough · ${design?'Concept design · Illustrative':'Illustrative fit-out'}</small><strong></strong></div><div class="walkDesign" role="group" aria-label="Interior design" hidden></div><div class="walkMood" role="group" aria-label="Lighting"></div><button class="walkLights" aria-pressed="true">Lights on</button><button class="walkBook" hidden>Book a viewing</button><button class="walkClose">Exit <span aria-hidden="true">✕</span></button></div>
 <div class="walkLoad" aria-live="polite"><div><i></i><p></p></div></div>
-<div class="walkHint">${touch?'Drag to look · Use the pad to walk · Tap a door to open it · Double-tap the floor to go there':'Click to steer with the mouse · W A S D to walk · Click a door or press F to open it · Double-click the floor to go there · H hides your body · Esc to release'}</div>
+<div class="walkHint">${touch?'Drag to look · Use the pad to walk · Tap a door to open it · Double-tap the floor to go there':'Click to steer with the mouse · W A S D to walk · Click a door or press F to open it · Double-click the floor to go there · Esc to release'}</div>
 <div class="walkCross" aria-hidden="true"></div><div class="walkToast" aria-live="polite"></div>
 <div class="walkPlaces" role="group" aria-label="Go to"></div>
 <div class="walkMapBox"><canvas class="walkMap" aria-label="Plan. Select a point to walk there."></canvas><canvas class="walkMe" aria-hidden="true"></canvas></div>
